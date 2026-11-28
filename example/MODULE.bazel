@@ -8,7 +8,9 @@ local_path_override(
 
 bazel_dep(
     name = "rules_shell",
-    version = "0.4.1",
+    # the minimum version that flake_pins requires, which the Bazel 7.1.0 jobs
+    # check with `--check_direct_dependencies=error`
+    version = "0.2.0",
 )
 
 flake_pins = use_extension("@flake_pins//:extensions.bzl", "flake_pins")
