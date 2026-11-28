@@ -67,6 +67,10 @@ bazel run //nix:pins.update
 `//nix:pins_test` fails if the pins are stale. Run it in CI; it evaluates the
 flake for every system it lists.
 
+With `--repo_env=FLAKE_PINS_REQUIRE_PINS=1`, a repository fails instead of
+building its package from the flake, e.g. to check in CI that every package is
+fetched from its pin.
+
 ## Details
 
 - The pins are a hash of the files of the flake and the store path of each

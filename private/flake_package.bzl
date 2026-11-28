@@ -51,6 +51,12 @@ def _realise(rctx, out_link):
     else:
         reason = "no pinned store path"
 
+    if rctx.getenv("FLAKE_PINS_REQUIRE_PINS") == "1":
+        fail("not building {} from the flake: {}".format(
+            rctx.attr.output,
+            reason,
+        ))
+
     # buildifier: disable=print
     print("building {} from the flake: {}".format(rctx.attr.output, reason))
 
