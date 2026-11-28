@@ -1,1 +1,4 @@
+import %workspace%/tools/common.bazelrc
+import %workspace%/tools/remote-cache.bazelrc
+
 try-import %workspace%/user.bazelrc

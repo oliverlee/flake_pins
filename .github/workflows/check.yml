@@ -37,11 +37,9 @@ jobs:
         working-directory: example
     steps:
     - uses: actions/checkout@v4
-    - uses: nixbuild/nix-quick-install-action@v32
+    - uses: ./.github/actions/ci-env-setup
       with:
-        # On macOS, this install finds CA certificates only with the
-        # NIX_SSL_CERT_FILE variable, which Bazel doesn't pass to actions.
-        nix_conf: ${{ runner.os == 'macOS' && 'ssl-cert-file = /etc/ssl/cert.pem' || '' }}
+        buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
     - run: |
         echo "common --lockfile_mode=${{ matrix.lockfile_mode }}" >> ~/.bazelrc
 

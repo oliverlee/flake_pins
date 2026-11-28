@@ -1,0 +1,12 @@
+common --announce_rc
+common --color=yes
+common --curses=yes
+common --ui_actions_shown=20
+common --progress_in_terminal_title
+common --enable_platform_specific_config
+common --lockfile_mode=error
+common --experimental_repository_cache_hardlinks
+
+test --test_output=errors
+test --test_summary=detailed
+test --test_verbose_timeout_warnings
