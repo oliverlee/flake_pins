@@ -32,7 +32,7 @@ flake_pins.package(
     binaries = ["hello"],
     flake = "tools",
 )
-use_repo(flake_pins, "hello")
+use_repo(flake_pins, "tools")
 ```
 
 `nix/BUILD.bazel`:
@@ -54,13 +54,21 @@ flake_pins(
 common --action_env=PATH
 ```
 
-`@hello` is a `native_binary` of `bin/hello` in the `hello` package of the
-flake. Pass `build_file_content` instead of `binaries` for other targets; the
-contents of the package are at the root of the repository.
+`@tools` is the hub repository of the flake. `@tools//hello` is a
+`native_binary` of `bin/hello` in the `hello` package of the flake. Each package
+is a repository of its own, which is fetched only when one of its targets is
+used, and the hub aliases its targets.
+
+Pass `build_file_content` instead of `binaries` for other targets; the contents
+of the package are at the root of its repository. `targets` lists the targets
+that the hub aliases, by default the target named after the package.
+
+The name of a flake is the name of its hub repository, which must be unique
+across modules that use the extension.
 
 nixpkgs splits most libraries into several outputs, e.g. headers in `dev` and
 shared libraries in `out`. With several `outputs`, each output is a directory
-named after it:
+named after it. `@tools//zlib` is this `cc_library`:
 
 ```starlark
 flake_pins.package(

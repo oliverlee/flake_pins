@@ -13,10 +13,10 @@ sh_test(
     srcs = ["hello_test.bash"],
     data = [
         "pins.json",
-        "@hello",
+        "@nix//hello",
     ],
     env = {
-        "HELLO": "$(rootpath @hello)",
+        "HELLO": "$(rootpath @nix//hello)",
         "PINS": "$(rootpath pins.json)",
     },
 )
@@ -25,13 +25,13 @@ sh_test(
     name = "zlib_test",
     srcs = ["pinned_test.bash"],
     args = [
-        "$(rootpath @zlib//:header)",
-        "$(rootpaths @zlib//:library)",
+        "$(rootpath @nix//zlib:header)",
+        "$(rootpaths @nix//zlib:library)",
     ],
     data = [
         "pins.json",
-        "@zlib//:header",
-        "@zlib//:library",
+        "@nix//zlib:header",
+        "@nix//zlib:library",
     ],
     env = {"PINS": "$(rootpath pins.json)"},
 )

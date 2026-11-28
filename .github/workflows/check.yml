@@ -52,8 +52,8 @@ jobs:
     - name: build packages from the flake when the pins are stale
       run: |
         sed -i.bak 's/"hash": "[0-9a-f]*"/"hash": "stale"/' pins.json
-        if bazelisk build --repo_env=FLAKE_PINS_REQUIRE_PINS=1 @hello; then
-          echo "@hello was fetched from a stale pin" >&2
+        if bazelisk build --repo_env=FLAKE_PINS_REQUIRE_PINS=1 @nix//hello; then
+          echo "@nix//hello was fetched from a stale pin" >&2
           exit 1
         fi
         bazelisk test //...

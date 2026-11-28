@@ -13,7 +13,7 @@ bazel_dep(
 
 flake_pins = use_extension("@flake_pins//:extensions.bzl", "flake_pins")
 flake_pins.flake(
-    name = "example",
+    name = "nix",
     data = ["//:packages.nix"],
     flake = "//:flake.nix",
     flake_lock = "//:flake.lock",
@@ -22,7 +22,7 @@ flake_pins.flake(
 flake_pins.package(
     name = "hello",
     binaries = ["hello"],
-    flake = "example",
+    flake = "nix",
 )
 flake_pins.package(
     name = "zlib",
@@ -39,10 +39,14 @@ filegroup(
     visibility = ["//visibility:public"],
 )
 """,
-    flake = "example",
+    flake = "nix",
     outputs = [
         "out",
         "dev",
     ],
+    targets = [
+        "header",
+        "library",
+    ],
 )
-use_repo(flake_pins, "hello", "zlib")
+use_repo(flake_pins, "nix")

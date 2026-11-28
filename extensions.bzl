@@ -1,6 +1,7 @@
 """Module extension that fetches Nix flake packages from pinned store paths."""
 
 load("//private:flake_package.bzl", "flake_package")
+load("//private:hub.bzl", "hub")
 load("//private:nix.bzl", "last_line", "nix")
 
 _PINS_NIX = Label("//private:pins.nix")
@@ -28,7 +29,8 @@ _flake = tag_class(
     attrs = {
         "name": attr.string(
             mandatory = True,
-            doc = "Name that `package` tags of this module use for the flake",
+            doc = "Name of the hub repository of the flake, which `package` " +
+                  "tags of this module also use for the flake",
         ),
         "data": attr.label_list(
             doc = "Other files in the package of `flake` that evaluating the " +
@@ -58,7 +60,7 @@ _package = tag_class(
     attrs = {
         "name": attr.string(
             mandatory = True,
-            doc = "Name of the repository",
+            doc = "Name of the package in the hub repository",
         ),
         "binaries": attr.string_list(
             doc = "Executables in `bin/` of the package. Each one is a " +
@@ -91,8 +93,16 @@ _package = tag_class(
             doc = "Name of the package in the `packages` output of the " +
                   "flake. Defaults to `name`.",
         ),
+        "targets": attr.string_list(
+            doc = "Targets of `build_file_content` that the hub repository " +
+                  "aliases. Defaults to `binaries`, or to `name` with " +
+                  "`build_file_content`.",
+        ),
     },
-    doc = "Declares a repository with a package of a flake",
+    doc = (
+        "Declares a package of a flake, whose targets are in the hub " +
+        "repository of the flake, e.g. `@<flake>//<name>`"
+    ),
 )
 
 def _files(flake):
@@ -151,16 +161,25 @@ def _build_file_content(package):
         [_NATIVE_BINARY.format(binary = b) for b in package.binaries],
     )
 
+def _targets(package):
+    if package.targets:
+        return package.targets
+    if package.build_file_content:
+        return [package.name]
+    return package.binaries
+
 def _flake_pins_impl(mctx):
-    repos = {}
+    hubs = {}
     for module in mctx.modules:
         flakes = {}
         for flake in module.tags.flake:
-            if flake.name in flakes:
-                fail("module {} declares flake {} twice".format(
+            if flake.name in hubs:
+                fail("modules {} and {} both declare flake {}".format(
+                    hubs[flake.name],
                     module.name,
                     flake.name,
                 ))
+            hubs[flake.name] = module.name
             if flake.flake.name != "flake.nix":
                 fail("{} is not a flake.nix".format(flake.flake))
 
@@ -180,6 +199,8 @@ def _flake_pins_impl(mctx):
             flakes[flake.name] = struct(
                 tag = flake,
                 store_paths = _store_paths(mctx, flake),
+                repos = {},
+                targets = {},
             )
 
         for package in module.tags.package:
@@ -188,15 +209,21 @@ def _flake_pins_impl(mctx):
                     module.name,
                     package.flake,
                 ))
-            if package.name in repos:
-                fail("repository {} is declared twice".format(package.name))
-            repos[package.name] = True
-
             flake = flakes[package.flake]
+            if package.name in flake.repos:
+                fail("flake {} declares package {} twice".format(
+                    package.flake,
+                    package.name,
+                ))
+
+            repo = "{}__{}".format(package.flake, package.name)
+            flake.repos[package.name] = repo
+            flake.targets[package.name] = _targets(package)
+
             flake_package_name = package.package or package.name
             pinned = flake.store_paths.get(flake_package_name, {})
             flake_package(
-                name = package.name,
+                name = repo,
                 build_file_content = _build_file_content(package),
                 build_timeout = package.build_timeout,
                 data = flake.tag.data,
@@ -211,6 +238,13 @@ def _flake_pins_impl(mctx):
                     for output in package.outputs
                     if output in pinned
                 },
+            )
+
+        for name, flake in flakes.items():
+            hub(
+                name = name,
+                repos = flake.repos,
+                targets = flake.targets,
             )
 
     return mctx.extension_metadata(reproducible = True)
