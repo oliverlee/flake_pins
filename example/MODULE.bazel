@@ -1,0 +1,26 @@
+module(name = "flake_pins_example")
+
+bazel_dep(name = "flake_pins")
+local_path_override(
+    module_name = "flake_pins",
+    path = "..",
+)
+
+bazel_dep(
+    name = "rules_shell",
+    version = "0.4.1",
+)
+
+flake_pins = use_extension("@flake_pins//:extensions.bzl", "flake_pins")
+flake_pins.flake(
+    name = "example",
+    flake = "//:flake/flake.nix",
+    flake_lock = "//:flake/flake.lock",
+    pins = "//:pins.json",
+)
+flake_pins.package(
+    name = "hello",
+    binaries = ["hello"],
+    flake = "example",
+)
+use_repo(flake_pins, "hello")

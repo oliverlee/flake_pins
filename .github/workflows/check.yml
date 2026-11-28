@@ -1,0 +1,67 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  example:
+    strategy:
+      fail-fast: false
+      matrix:
+        system:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+          - macos-latest
+        bazel_version:
+          - pinned
+          - 9.x
+        include:
+          - bazel_version: pinned
+            lockfile_mode: error
+          # other Bazel versions may write a different lockfile
+          - bazel_version: 9.x
+            lockfile_mode: update
+    runs-on: ${{ matrix.system }}
+    env:
+      USE_BAZEL_VERSION: ${{ matrix.bazel_version != 'pinned' && matrix.bazel_version || '' }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: example
+    steps:
+    - uses: actions/checkout@v4
+    - uses: nixbuild/nix-quick-install-action@v32
+      with:
+        # On macOS, this install finds CA certificates only with the
+        # NIX_SSL_CERT_FILE variable, which Bazel doesn't pass to actions.
+        nix_conf: ${{ runner.os == 'macOS' && 'ssl-cert-file = /etc/ssl/cert.pem' || '' }}
+    - run: |
+        echo "common --lockfile_mode=${{ matrix.lockfile_mode }}" >> ~/.bazelrc
+
+    - name: test
+      run: |
+        bazelisk test //...
+
+    - name: pins test
+      run: |
+        bazelisk test //:pins_test
+
+  # https://emmer.dev/blog/skippable-github-status-checks-aren-t-really-required/
+  # https://github.com/marketplace/actions/alls-green
+  all:
+    runs-on: ubuntu-latest
+    if: always()
+    needs:
+      - example
+    steps:
+    - uses: Kesin11/actions-timeline@v2
+    - uses: re-actors/alls-green@release/v1
+      with:
+        jobs: ${{ toJSON(needs) }}
