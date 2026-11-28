@@ -1,4 +1,6 @@
 load("@bazel_binaries//:defs.bzl", "bazel_binaries")
+load("@bazel_lib//lib:testing.bzl", "assert_contains")
+load("//tools/nested_bazel:nested_bazel_action.bzl", "nested_bazel_action")
 load(":bazel_integration_test.bzl", "bazel_integration_test")
 load(":bazel_versions.bzl", "BAZEL_VERSIONS")
 
@@ -17,4 +19,32 @@ load(":bazel_versions.bzl", "BAZEL_VERSIONS")
         runner = "example.bash",
     )
     for bazel in BAZEL_VERSIONS
+]
+
+_LOCKFILES = [bazel for bazel in BAZEL_VERSIONS if bazel["lockfile"]]
+
+[
+    (
+        nested_bazel_action(
+            name = test_name + "_log",
+            out = test_name + ".log",
+            bazel_binary = bazel_binaries.label(
+                bazel_binaries.versions.current if bazel["version"] == "pinned" else bazel["version"],
+            ),
+            env = {
+                "BAZEL_OPTS": " ".join(bazel["flags"]),
+                "BAZEL_STARTUP_OPTS": " ".join(bazel["startup_flags"]),
+                "LOCKFILE": bazel["lockfile"],
+            },
+            runner = "stale_pins.bash",
+            tags = ["manual"],
+        ),
+        assert_contains(
+            name = test_name,
+            actual = test_name + "_log",
+            expected = "MODULE.bazel.lock is no longer up-to-date because the extension '@@flake_pins+//:extensions.bzl%flake_pins' has changed its facts",
+        ),
+    )
+    for bazel in _LOCKFILES
+    for test_name in ["stale_pins_" + bazel["version"]]
 ]

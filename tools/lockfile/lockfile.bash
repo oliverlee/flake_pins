@@ -1,15 +1,11 @@
 #!/usr/bin/env bash
 #
 # Writes the lockfile of 'example/' for one Bazel version to '$OUT', starting
-# from '$LOCKFILE' relative to 'example/'.
+# from the lockfile of the version, which `setup.bash` copies.
 
 set -euo pipefail
 
 cd example
-
-if [[ "$LOCKFILE" != MODULE.bazel.lock ]]; then
-  cp "$LOCKFILE" MODULE.bazel.lock
-fi
 
 log="$(mktemp)"
 # shellcheck disable=SC2086

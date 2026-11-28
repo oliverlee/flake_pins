@@ -34,6 +34,11 @@ common --curses=no
 common:remote-cache-write --bes_upload_mode=wait_for_upload_complete
 EOF
 
+# the lockfile of this Bazel version, e.g. with the facts of the extension
+if [[ -n "${LOCKFILE:-}" && "$LOCKFILE" != MODULE.bazel.lock ]]; then
+  cp "$dir/src/example/$LOCKFILE" "$dir/src/example/MODULE.bazel.lock"
+fi
+
 # the default of bazelisk, instead of the runfiles directory
 if [[ "$OSTYPE" == darwin* ]]; then
   export BAZELISK_HOME="$HOME/Library/Caches/bazelisk"

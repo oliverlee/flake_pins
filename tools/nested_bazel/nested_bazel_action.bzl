@@ -5,7 +5,10 @@ as an action, and declares a file that the script writes.
 
 load("@local_config_bazel//:paths.bzl", "ENV", "OUTPUT_BASE", "WORKSPACE_ROOT")
 
-visibility(["//tools/..."])
+visibility([
+    "//test/...",
+    "//tools/...",
+])
 
 def _nested_bazel_action_impl(ctx):
     out = ctx.actions.declare_file(ctx.attr.out)
