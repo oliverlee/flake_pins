@@ -37,7 +37,9 @@ jobs:
         working-directory: example
     steps:
     - uses: actions/checkout@v4
-    - uses: nixbuild/nix-quick-install-action@v32
+    - uses: ./.github/actions/ci-env-setup
+      with:
+        buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
     - run: |
         echo "common --lockfile_mode=${{ matrix.lockfile_mode }}" >> ~/.bazelrc
 
@@ -62,7 +64,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
-    - uses: nixbuild/nix-quick-install-action@v32
+    - uses: ./.github/actions/ci-env-setup
+      with:
+        buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
 
     - name: check formatting
       run: |

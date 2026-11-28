@@ -1,0 +1,10 @@
+common --show_timestamps
+common --announce_rc
+common --color=yes
+common --curses=no
+common --terminal_columns=120
+common --verbose_failures
+
+common:remote-cache --build_metadata=ROLE=CI
+common:remote-cache --remote_upload_local_results=true
+common --config=remote-cache

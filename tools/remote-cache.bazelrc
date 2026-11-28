@@ -1,0 +1,14 @@
+# TODO: check the URLs and add a read-only API key for builds outside CI:
+# common:remote-cache --remote_header=x-buildbuddy-api-key=<read-only API key>
+common:remote-cache --bes_results_url=https://oliverlee.buildbuddy.io/invocation/
+common:remote-cache --bes_backend=grpcs://oliverlee.buildbuddy.io
+common:remote-cache --remote_cache=grpcs://oliverlee.buildbuddy.io
+common:remote-cache --remote_instance_name=flake_pins-instance-0
+common:remote-cache --remote_timeout=10m
+common:remote-cache --remote_build_event_upload=minimal
+common:remote-cache --remote_download_outputs=minimal
+common:remote-cache --remote_cache_compression
+common:remote-cache --slim_profile=false
+common:remote-cache --experimental_profile_include_primary_output
+common:remote-cache --experimental_profile_include_target_label
+common:remote-cache --legacy_important_outputs=false
