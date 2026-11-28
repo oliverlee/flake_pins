@@ -25,7 +25,8 @@ jobs:
         echo "tests=$(bazelisk query 'tests(//test/...)' | jq -R -s -c 'split("\n")[:-1]')" >> "$GITHUB_OUTPUT"
 
   integration-tests:
-    needs: integration-test-targets
+    needs:
+      - integration-test-targets
     strategy:
       fail-fast: false
       matrix:
@@ -40,6 +41,12 @@ jobs:
     - uses: ./.github/actions/ci-env-setup
       with:
         buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
+    # pushes the package that the test fetches to oliverlee.cachix.org
+    - if: contains(matrix.test, ':fetch_cached_')
+      env:
+        CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      run: |
+        bazelisk run ${{ matrix.test }}_cached_package | bazelisk run @cachix -- push oliverlee
     - run: |
         bazelisk test --test_output=streamed ${{ matrix.test }}
 

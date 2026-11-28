@@ -10,6 +10,10 @@ _BUILD_TIMEOUT_SECONDS = 30 * 60
 
 _PINS_NIX = Label("//private:pins.nix")
 
+# `--repo_env=FLAKE_PINS_VERBOSE=1` prints whether each output is fetched or
+# built, e.g. the binary cache that Nix copies a store path from.
+_VERBOSE = "FLAKE_PINS_VERBOSE"
+
 # `nix build --out-link <prefix>` links `out` at `<prefix>` and every other
 # output at `<prefix>-<output>`.
 _OUT_LINK_PREFIX = "flake_pins/out-link"
@@ -56,13 +60,14 @@ def _pinned_paths(rctx, flake_dir):
         return struct(store_paths = {}, reason = last_line(result.stderr))
     return struct(store_paths = json.decode(result.stdout), reason = None)
 
-def _fetch(rctx, *, store_path, out_link):
+def _fetch(rctx, *, store_path, out_link, verbose):
     """Fetches a store path from a binary cache.
 
     Args:
       rctx: The repository context.
       store_path: The pinned store path.
       out_link: Path of the out link to create in the repository.
+      verbose: Whether to print the output of `nix build`.
 
     Returns:
       The reason the fetch failed, or `None`.
@@ -73,15 +78,20 @@ def _fetch(rctx, *, store_path, out_link):
     )
     if fetched.return_code != 0:
         return last_line(fetched.stderr)
+    if verbose:
+        # buildifier: disable=print
+        print("fetched {}:\n{}".format(store_path, fetched.stderr))
     return None
 
-def _build(rctx, *, flake_dir, installable):
+def _build(rctx, *, flake_dir, installable, reason, verbose):
     """Builds an output of the package from the flake.
 
     Args:
       rctx: The repository context.
       flake_dir: Directory of the flake, a path without symlinks.
       installable: The output in the flake, e.g. `zlib^dev`.
+      reason: Why the pinned store path wasn't fetched.
+      verbose: Whether to print the reason and the output of `nix build`.
     """
     built = nix(
         rctx,
@@ -95,6 +105,13 @@ def _build(rctx, *, flake_dir, installable):
     )
     if built.return_code != 0:
         fail("failed to build {}:\n{}".format(installable, built.stderr))
+    if verbose:
+        # buildifier: disable=print
+        print("built {} from the flake: {}\n{}".format(
+            installable,
+            reason,
+            built.stderr,
+        ))
 
 def _flake_package_impl(rctx):
     # A `path:` flake can't use a path with a symlink in it, e.g. a module
@@ -104,6 +121,7 @@ def _flake_package_impl(rctx):
     # The hash of the flake directory covers every file in it.
     rctx.watch_tree(flake_dir)
 
+    verbose = bool(rctx.getenv(_VERBOSE))
     pinned = _pinned_paths(rctx, flake_dir)
     for output in rctx.attr.outputs:
         installable = "{}^{}".format(rctx.attr.package, output)
@@ -121,6 +139,7 @@ def _flake_package_impl(rctx):
                 rctx,
                 store_path = pinned.store_paths[output],
                 out_link = out_link,
+                verbose = verbose,
             )
         else:
             fail("package {} has no output {}, only {}".format(
@@ -130,12 +149,12 @@ def _flake_package_impl(rctx):
             ))
 
         if reason:
-            # buildifier: disable=print
-            print("building {} from the flake: {}".format(installable, reason))
             _build(
                 rctx,
                 flake_dir = flake_dir,
                 installable = installable,
+                reason = reason,
+                verbose = verbose,
             )
 
         store_path = rctx.path(out_link).realpath

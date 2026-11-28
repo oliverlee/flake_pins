@@ -14,7 +14,7 @@
     in
     {
       packages = nixpkgs.lib.genAttrs systems (system: {
-        inherit (nixpkgs.legacyPackages.${system}) nixfmt-tree;
+        inherit (nixpkgs.legacyPackages.${system}) cachix nixfmt-tree;
       });
     };
 }

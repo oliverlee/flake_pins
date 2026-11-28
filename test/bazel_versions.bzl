@@ -11,10 +11,13 @@ visibility([
 #
 # `inject_repo` needs Bazel 7.4.0.
 #
+# `facts` is whether the version records facts, which needs Bazel 8.5.
+#
 # `--experimental_remote_repo_contents_cache` keeps reproducible repos, e.g.
 # registry modules, in the remote cache. Bazel 7 doesn't have the flag.
 BAZEL_VERSIONS = [
     {
+        "facts": False,
         "flags": [
             "--config=bazel7",
             # `multiple_outputs/` needs `inject_repo`
@@ -27,6 +30,7 @@ BAZEL_VERSIONS = [
         "version": "7.1.0",
     },
     {
+        "facts": False,
         "flags": [
             "--config=bazel7",
             "--lockfile_mode=off",
@@ -37,6 +41,7 @@ BAZEL_VERSIONS = [
         "version": "7.4.0",
     },
     {
+        "facts": True,
         "flags": [
             "--config=bazel8",
             "--lockfile_mode=error",
@@ -47,6 +52,7 @@ BAZEL_VERSIONS = [
         "version": "pinned",
     },
     {
+        "facts": True,
         "flags": [
             "--config=bazel8",
             "--lockfile_mode=error",
@@ -57,6 +63,7 @@ BAZEL_VERSIONS = [
         "version": "8.x",
     },
     {
+        "facts": True,
         "flags": [
             "--config=bazel9",
             "--lockfile_mode=error",

@@ -6,3 +6,4 @@
 
 MODULE.bazel.lock linguist-generated
 example/MODULE.bazel.lock linguist-generated
+*.bazel.tpl linguist-language=Starlark
