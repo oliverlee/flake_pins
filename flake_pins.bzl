@@ -30,8 +30,7 @@ nix --extra-experimental-features 'nix-command flakes' \\
 def flake_pins(
         *,
         name,
-        flake,
-        flake_lock,
+        flake_file,
         pins = "pins.json",
         tags = [],
         visibility = None):
@@ -49,22 +48,18 @@ def flake_pins(
 
     Args:
       name: Prefix of the target names.
-      flake: `flake.nix` of the flake in this package. Every file in its
+      flake_file: `flake.nix` of the flake in this package. Every file in its
         directory is part of the flake.
-      flake_lock: `flake.lock` of the flake, next to `flake`.
-      pins: Pins file, which should be outside the directory of `flake`.
+      pins: Pins file, which should be outside the directory of `flake_file`.
       tags: Tags of the targets, e.g. `manual`. `<name>.generated` is always
         `manual`.
       visibility: Visibility of `<name>_test` and `<name>.update`.
     """
-    flake = native.package_relative_label(flake)
-    if (flake.repo_name != native.repo_name() or
-        flake.package != native.package_name()):
-        fail("{} is not in this package".format(flake))
-    dir = flake_dir(
-        flake = flake,
-        flake_lock = native.package_relative_label(flake_lock),
-    )
+    flake_file = native.package_relative_label(flake_file)
+    if (flake_file.repo_name != native.repo_name() or
+        flake_file.package != native.package_name()):
+        fail("{} is not in this package".format(flake_file))
+    dir = flake_dir(flake_file = flake_file)
 
     # A BUILD file in the directory would make a subpackage, whose files the
     # glob leaves out.

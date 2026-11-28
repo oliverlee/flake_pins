@@ -36,8 +36,7 @@ flake_pins = use_extension(
 )
 flake_pins.flake(
     name = "dev",
-    flake = "//tools/nix:flake/flake.nix",
-    flake_lock = "//tools/nix:flake/flake.lock",
+    flake_file = "//tools/nix:flake/flake.nix",
     pins = "//tools/nix:pins.json",
 )
 flake_pins.package(

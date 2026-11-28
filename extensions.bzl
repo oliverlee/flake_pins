@@ -18,14 +18,10 @@ _flake = tag_class(
             mandatory = True,
             doc = "Name that `package` tags of this module use for the flake",
         ),
-        "flake": attr.label(
+        "flake_file": attr.label(
             mandatory = True,
             doc = "`flake.nix` of the flake. Every file in its directory " +
                   "is part of the flake.",
-        ),
-        "flake_lock": attr.label(
-            mandatory = True,
-            doc = "`flake.lock` of the flake, next to `flake`",
         ),
         "nix_options": attr.string_list(
             doc = "Options to `nix build` for fetching and building the " +
@@ -33,7 +29,7 @@ _flake = tag_class(
         ),
         "pins": attr.label(
             doc = "Pins that the `flake_pins` macro generates, which " +
-                  "should be outside the directory of `flake`. Without " +
+                  "should be outside the directory of `flake_file`. Without " +
                   "pins, every package is built from the flake.",
         ),
     },
@@ -102,10 +98,7 @@ def _flake_pins_impl(mctx):
                     module.name,
                     flake.name,
                 ))
-            flake_dir(
-                flake = flake.flake,
-                flake_lock = flake.flake_lock,
-            )
+            flake_dir(flake_file = flake.flake_file)
             flakes[flake.name] = flake
 
         for package in module.tags.package:
@@ -122,7 +115,7 @@ def _flake_pins_impl(mctx):
             flake_package(
                 name = package.name,
                 build_file_content = _build_file_content(package),
-                flake = flake.flake,
+                flake_file = flake.flake_file,
                 nix_options = flake.nix_options,
                 outputs = package.outputs,
                 package = package.package or package.name,

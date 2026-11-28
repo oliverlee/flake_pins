@@ -2,6 +2,5 @@ load("//:flake_pins.bzl", "flake_pins")
 
 flake_pins(
     name = "pins",
-    flake = "flake/flake.nix",
-    flake_lock = "flake/flake.lock",
+    flake_file = "flake/flake.nix",
 )
