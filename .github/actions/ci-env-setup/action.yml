@@ -1,0 +1,39 @@
+name: "CI environment setup"
+description: |
+  * install Nix
+  * set home bazelrc for CI runner
+  * set BuildBuddy API key
+
+inputs:
+  buildbuddy-api-key:
+    required: true
+    description: |
+      BuildBuddy API key to access the remote cache.
+
+runs:
+  using: "composite"
+  steps:
+    - uses: nixbuild/nix-quick-install-action@v32
+      with:
+        # On macOS, this install finds CA certificates only with the
+        # NIX_SSL_CERT_FILE variable, which Bazel doesn't pass to actions.
+        nix_conf: ${{ runner.os == 'macOS' && 'ssl-cert-file = /etc/ssl/cert.pem' || '' }}
+
+    - name: setup ci bazelrc
+      shell: bash
+      run: |
+        cp .github/workflows/ci.bazelrc ~/.bazelrc
+        # tag BuildBuddy invocations with the commit of the pull request, not
+        # the merge commit that GitHub Actions checks out
+        cat >> ~/.bazelrc << EOF
+        common:remote-cache-write --build_metadata=COMMIT_SHA=${{ github.event.pull_request.head.sha || github.sha }}
+        common:remote-cache-write --build_metadata=BRANCH_NAME=${{ github.head_ref || github.ref_name }}
+        common:remote-cache-write --build_metadata=REPO_URL=${{ github.server_url }}/${{ github.repository }}
+        EOF
+        # without the key, e.g. in a pull request from a fork, only read the cache
+        rw_api_key="${{ inputs.buildbuddy-api-key }}"
+        if [[ -n "$rw_api_key" ]]; then
+          echo "common:remote-cache-write --remote_header=x-buildbuddy-api-key=$rw_api_key" >> ~/.bazelrc
+          echo "common:remote-cache-write --bes_header=x-buildbuddy-api-key=$rw_api_key" >> ~/.bazelrc
+          echo "common --config=remote-cache-write" >> ~/.bazelrc
+        fi
