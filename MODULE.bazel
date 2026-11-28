@@ -40,7 +40,7 @@ flake_pins = use_extension(
     dev_dependency = True,
 )
 flake_pins.flake(
-    name = "dev",
+    name = "nixpkgs",
     flake_file = "//tools/nix:flake/flake.nix",
 )
 flake_pins.package(
@@ -55,15 +55,16 @@ native_binary(
     visibility = ["//visibility:public"],
 )
 """,
-    flake = "dev",
+    flake = "nixpkgs",
     outputs = ["bin"],
+    repo_name = "cachix",
 )
 flake_pins.package(
     name = "nixfmt-tree",
     binaries = ["treefmt"],
-    flake = "dev",
+    flake = "nixpkgs",
 )
-use_repo(flake_pins, "cachix", "nixfmt-tree")
+use_repo(flake_pins, "cachix", "nixpkgs")
 
 bazel_binaries = use_extension(
     "@rules_bazel_integration_test//:extensions.bzl",

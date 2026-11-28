@@ -4,9 +4,9 @@ sh_test(
     name = "hello_test",
     srcs = ["hello_test.bash"],
     data = [
-        "@hello",
+        "@nixpkgs//hello",
     ],
     env = {
-        "HELLO": "$(rootpath @hello)",
+        "HELLO": "$(rootpath @nixpkgs//hello)",
     },
 )

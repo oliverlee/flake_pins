@@ -55,5 +55,5 @@ fi
   --lockfile_mode="$lockfile_mode" \
   --repo_env=FLAKE_PINS_VERBOSE=1 \
   --repo_env=FLAKE_PINS_REQUIRE_CACHE_FETCH="${REQUIRE_CACHE_FETCH:-}" \
-  "@package//:$FILE" \
+  "@test//package:$FILE" \
   2>&1 | tee "$OUT" || [[ -n "${REQUIRE_CACHE_FETCH:-}" ]]

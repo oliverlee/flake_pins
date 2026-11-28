@@ -2,13 +2,15 @@
 
 load("//private:flake_dir.bzl", "flake_dir")
 load("//private:flake_package.bzl", "flake_package")
+load("//private:hub.bzl", "hub")
 load("//private:nix.bzl", "nix")
 
 _flake = tag_class(
     attrs = {
         "name": attr.string(
             mandatory = True,
-            doc = "Name that `package` tags of this module use for the flake",
+            doc = "Name of the hub repository of the flake, which `package` " +
+                  "tags of this module also use for the flake",
         ),
         "flake_file": attr.label(
             mandatory = True,
@@ -27,7 +29,7 @@ _package = tag_class(
     attrs = {
         "name": attr.string(
             mandatory = True,
-            doc = "Name of the repository",
+            doc = "Name of the package in the hub repository",
         ),
         "binaries": attr.string_list(
             doc = "Executables in `bin/` of the `out` output. Each one is " +
@@ -54,8 +56,22 @@ _package = tag_class(
             doc = "Name of the package in the `packages` output of the " +
                   "flake. Defaults to `name`.",
         ),
+        "repo_name": attr.string(
+            doc = "Name of the repository of the package, for `use_repo`. " +
+                  "Defaults to `<flake>__<name>`. The hub repository still " +
+                  "aliases `targets`, which may then be empty with " +
+                  "`build_file_content`.",
+        ),
+        "targets": attr.string_list(
+            doc = "Targets of `build_file_content` that the hub repository " +
+                  "aliases. Required with `build_file_content`, unless " +
+                  "`repo_name` is set.",
+        ),
     },
-    doc = "Declares a repository with a package of a flake",
+    doc = (
+        "Declares a package of a flake, whose targets are in the hub " +
+        "repository of the flake, e.g. `@<flake>//<name>`"
+    ),
 )
 
 _PINS_NIX = Label("//private:pins.nix")
@@ -177,6 +193,57 @@ native_binary(
         ],
     )
 
+def _targets(module, package):
+    """Returns the targets of a package that the hub repository aliases.
+
+    Args:
+      module: The module that declares the package.
+      package: The `package` tag.
+
+    Returns:
+      A list of target names in the root package of the package's repository.
+    """
+    if not package.build_file_content:
+        if package.targets:
+            fail((
+                "module {} sets `targets` of package {} without " +
+                "`build_file_content`"
+            ).format(module.name, package.name))
+        return package.binaries
+
+    if not package.targets and not package.repo_name:
+        fail((
+            "module {} sets `build_file_content` of package {} without " +
+            "`targets` or `repo_name`"
+        ).format(module.name, package.name))
+    return package.targets
+
+def _claim(repos, *, module, name):
+    """Records the name of a repository that the extension creates.
+
+    Args:
+      repos: Module that claims each repository name.
+      module: The module that declares the repository.
+      name: Name of the repository.
+    """
+
+    # The modules that use the extension share one namespace of repositories.
+    # A module can give its repositories their own namespace with
+    # `use_extension(..., isolate = True)`, which requires
+    # `--experimental_isolated_extension_usages`.
+    if repos.get(name) == module.name:
+        fail("module {} declares repository {} more than once".format(
+            module.name,
+            name,
+        ))
+    if name in repos:
+        fail("modules {} and {} both declare repository {}".format(
+            repos[name],
+            module.name,
+            name,
+        ))
+    repos[name] = module.name
+
 def _flake_pins_impl(mctx):
     # Bazel 8.5 records facts in `MODULE.bazel.lock`. Earlier versions record
     # pins in the extension-generated repositories by marking the extension as
@@ -193,11 +260,17 @@ def _flake_pins_impl(mctx):
                     module.name,
                     flake.name,
                 ))
+            _claim(repos, module = module, name = flake.name)
             flake_dir(flake_file = flake.flake_file)
 
             hash, flake_pins = _pins(mctx, flake, facts or {})
             recorded[hash] = flake_pins
-            flakes[flake.name] = struct(tag = flake, pins = flake_pins)
+            flakes[flake.name] = struct(
+                pins = flake_pins,
+                repos = {},
+                tag = flake,
+                targets = {},
+            )
 
         for package in module.tags.package:
             if package.flake not in flakes:
@@ -205,20 +278,36 @@ def _flake_pins_impl(mctx):
                     module.name,
                     package.flake,
                 ))
-            if package.name in repos:
-                fail("repository {} is declared more than once".format(package.name))
-            repos[package.name] = True
-
             flake = flakes[package.flake]
+            if package.name in flake.repos:
+                fail("flake {} declares package {} more than once".format(
+                    package.flake,
+                    package.name,
+                ))
+
+            repo = package.repo_name or "{}__{}".format(
+                package.flake,
+                package.name,
+            )
+            _claim(repos, module = module, name = repo)
+            flake.repos[package.name] = repo
+            flake.targets[package.name] = _targets(module, package)
             flake_package_name = package.package or package.name
             flake_package(
-                name = package.name,
+                name = repo,
                 build_file_content = _build_file_content(package),
                 flake_file = flake.tag.flake_file,
                 nix_options = flake.tag.nix_options,
                 outputs = package.outputs,
                 package = flake_package_name,
                 pins = json.encode(_package_pins(flake.pins, flake_package_name)),
+            )
+
+        for name, flake in flakes.items():
+            hub(
+                name = name,
+                repos = flake.repos,
+                targets = flake.targets,
             )
 
     if facts == None:
