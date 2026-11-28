@@ -29,13 +29,17 @@ jobs:
           # Bazel 7 can't read the lockfile of Bazel 8
           - bazel_version: 7.1.0
             lockfile_mode: "off"
+            config: bazel7
           - bazel_version: pinned
             lockfile_mode: error
+            config: bazel8
           # other Bazel versions may write a different lockfile
           - bazel_version: 8.x
             lockfile_mode: update
+            config: bazel8
           - bazel_version: 9.x
             lockfile_mode: update
+            config: bazel9
     runs-on: ${{ matrix.system }}
     env:
       USE_BAZEL_VERSION: ${{ matrix.bazel_version != 'pinned' && matrix.bazel_version || '' }}
@@ -50,6 +54,9 @@ jobs:
         buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
     - run: |
         echo "common --lockfile_mode=${{ matrix.lockfile_mode }}" >> ~/.bazelrc
+        # replace repos that probe the host, e.g. for Xcode, with stubs. Only
+        # example/ defines the configs.
+        echo "common --config=${{ matrix.config }}" >> user.bazelrc
 
     - name: use the minimum versions
       if: matrix.bazel_version == '7.1.0'

@@ -1,0 +1,5 @@
+load("@apple_support//xcode:xcode_config.bzl", "xcode_config")
+
+package(default_visibility = ["//visibility:public"])
+
+xcode_config(name = "host_xcodes")
