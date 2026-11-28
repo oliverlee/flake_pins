@@ -1,0 +1,20 @@
+{
+  "hash": "85d5e467b4744bf9f5d05165b3d6a610947c9b2b",
+  "paths": {
+    "aarch64-darwin": {
+      "nixfmt-tree": {
+        "out": "/nix/store/yslq1mybph72vsm20az4kzbgakh87gqf-nixfmt-tree-2.6.0"
+      }
+    },
+    "aarch64-linux": {
+      "nixfmt-tree": {
+        "out": "/nix/store/7qliw7gi0m23hgn62sgi7dqd6yagiiwq-nixfmt-tree-2.6.0"
+      }
+    },
+    "x86_64-linux": {
+      "nixfmt-tree": {
+        "out": "/nix/store/0ys1nqvikwbw82pzcsrcyic3y7hzm14i-nixfmt-tree-2.6.0"
+      }
+    }
+  }
+}

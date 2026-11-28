@@ -7,9 +7,7 @@ let
     { dir, files }:
     builtins.hashString "sha1" (
       builtins.concatStringsSep "\n" (
-        map (file: "${file}\n${builtins.readFile "${dir}/${file}"}") (
-          builtins.sort builtins.lessThan files
-        )
+        map (file: "${file}\n${builtins.readFile "${dir}/${file}"}") (builtins.sort builtins.lessThan files)
       )
     );
 

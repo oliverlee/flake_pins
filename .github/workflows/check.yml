@@ -57,3 +57,17 @@ jobs:
           exit 1
         fi
         bazelisk test //...
+
+  format:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: nixbuild/nix-quick-install-action@v32
+
+    - name: check formatting
+      run: |
+        bazelisk run --lockfile_mode=error --repo_env=FLAKE_PINS_REQUIRE_PINS=1 //tools:format.check
+
+    - name: check the pins
+      run: |
+        bazelisk test --lockfile_mode=error //tools/nix:pins_test

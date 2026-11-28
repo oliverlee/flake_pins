@@ -12,3 +12,32 @@ bazel_dep(
     name = "rules_shell",
     version = "0.4.1",
 )
+
+bazel_dep(
+    name = "buildifier_prebuilt",
+    version = "8.2.0.2",
+    dev_dependency = True,
+)
+bazel_dep(
+    name = "rules_multirun",
+    version = "0.12.0",
+    dev_dependency = True,
+)
+
+flake_pins = use_extension(
+    "//:extensions.bzl",
+    "flake_pins",
+    dev_dependency = True,
+)
+flake_pins.flake(
+    name = "flake_pins_dev",
+    flake = "//tools/nix:flake.nix",
+    flake_lock = "//tools/nix:flake.lock",
+    pins = "//tools/nix:pins.json",
+)
+flake_pins.package(
+    name = "nixfmt-tree",
+    binaries = ["treefmt"],
+    flake = "flake_pins_dev",
+)
+use_repo(flake_pins, "flake_pins_dev")
