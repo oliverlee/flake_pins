@@ -60,6 +60,23 @@ jobs:
         fi
         bazelisk test //...
 
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        system:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+          - macos-latest
+    runs-on: ${{ matrix.system }}
+    steps:
+    - uses: actions/checkout@v4
+    - uses: ./.github/actions/ci-env-setup
+      with:
+        buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
+    - run: |
+        bazelisk test --lockfile_mode=error //...
+
   format:
     runs-on: ubuntu-latest
     steps:

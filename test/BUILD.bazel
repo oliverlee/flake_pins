@@ -1,0 +1,16 @@
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+sh_test(
+    name = "pins_nix_test",
+    srcs = ["pins_nix_test.bash"],
+    data = [
+        "testdata/data.nix",
+        "testdata/flake.lock",
+        "testdata/flake.nix",
+        "//private:pins.nix",
+    ],
+    env = {
+        "FLAKE_NIX": "$(rootpath testdata/flake.nix)",
+        "PINS_NIX": "$(rootpath //private:pins.nix)",
+    },
+)
