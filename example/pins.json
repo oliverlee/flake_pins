@@ -1,0 +1,14 @@
+{
+  "hash": "sha256-75BFBu2s0cuz/IEFl9PdygeyuGc77W/AyZRZd0Jh1NQ=",
+  "paths": {
+    "aarch64-darwin": {
+      "hello": "/nix/store/39d1dayyys20hmc4mzliz43m8gnrj5bc-hello-2.12.3"
+    },
+    "aarch64-linux": {
+      "hello": "/nix/store/67xf635fy5p8pryn15rwfc5iz63gk0kx-hello-2.12.3"
+    },
+    "x86_64-linux": {
+      "hello": "/nix/store/vmg6xkpgylls4kmzd2di3w4886c34bwp-hello-2.12.3"
+    }
+  }
+}

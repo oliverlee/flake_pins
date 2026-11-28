@@ -1,0 +1,35 @@
+"""Helpers that run `nix`."""
+
+visibility("//...")
+
+def nix(ctx, args, *, timeout = 600):
+    """Runs `nix` with flakes enabled.
+
+    Args:
+      ctx: A module or repository context.
+      args: Arguments to `nix`.
+      timeout: Timeout in seconds.
+
+    Returns:
+      The result of `ctx.execute`.
+    """
+    nix_bin = ctx.which("nix")
+    if not nix_bin:
+        fail("`nix` not found on the PATH. See https://nixos.org/download/")
+
+    return ctx.execute(
+        [nix_bin, "--extra-experimental-features", "nix-command flakes"] + args,
+        timeout = timeout,
+    )
+
+def last_line(stderr):
+    """Returns the error in the stderr of `nix`.
+
+    Args:
+      stderr: The stderr of `nix`.
+
+    Returns:
+      The last line of `stderr`. Earlier lines are usually warnings, e.g. about
+      untrusted substituters.
+    """
+    return (stderr.strip().splitlines() or [""])[-1]

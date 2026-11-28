@@ -1,0 +1,4 @@
+# Generating the pins runs `nix`, which isn't on the default PATH of actions.
+common --action_env=PATH
+
+try-import %workspace%/user.bazelrc
