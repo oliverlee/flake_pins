@@ -2,13 +2,19 @@
   "hash": "sha256-WiF0S0h0TEkV7e2/JMR9AjOdIAOGiMcJsmLPiv5z69Y=",
   "paths": {
     "aarch64-darwin": {
-      "nixfmt-tree": "/nix/store/yslq1mybph72vsm20az4kzbgakh87gqf-nixfmt-tree-2.6.0"
+      "nixfmt-tree": {
+        "out": "/nix/store/yslq1mybph72vsm20az4kzbgakh87gqf-nixfmt-tree-2.6.0"
+      }
     },
     "aarch64-linux": {
-      "nixfmt-tree": "/nix/store/7qliw7gi0m23hgn62sgi7dqd6yagiiwq-nixfmt-tree-2.6.0"
+      "nixfmt-tree": {
+        "out": "/nix/store/7qliw7gi0m23hgn62sgi7dqd6yagiiwq-nixfmt-tree-2.6.0"
+      }
     },
     "x86_64-linux": {
-      "nixfmt-tree": "/nix/store/0ys1nqvikwbw82pzcsrcyic3y7hzm14i-nixfmt-tree-2.6.0"
+      "nixfmt-tree": {
+        "out": "/nix/store/0ys1nqvikwbw82pzcsrcyic3y7hzm14i-nixfmt-tree-2.6.0"
+      }
     }
   }
 }

@@ -68,8 +68,35 @@ common --action_env=PATH
 ```
 
 `@hello` is a `native_binary` of `bin/hello` in the `hello` package of the
-flake. Pass `build_file_content` instead of `binaries` for other targets; the
-contents of the package are at the root of the repository.
+flake. Pass `build_file_content` instead of `binaries` for other targets.
+
+nixpkgs splits most libraries into several outputs, e.g. headers in `dev` and
+shared libraries in `out`. Like `nix build`, the contents of `out` are at the
+root of the repository, and every other output is a directory named after it:
+
+```starlark
+flake_pins.package(
+    name = "zlib",
+    build_file_content = """
+filegroup(
+    name = "headers",
+    srcs = glob(["dev/include/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libraries",
+    srcs = glob(["lib/libz.*"]),
+    visibility = ["//visibility:public"],
+)
+""",
+    flake = "tools",
+    outputs = [
+        "out",
+        "dev",
+    ],
+)
+```
 
 After changing the flake, update the pins:
 
@@ -85,11 +112,11 @@ e.g. `bazel test //nix:pins_test`.
 ## Details
 
 - The pins are the NAR hash of the flake directory and the store path of each
-  package in the `packages` output for each system. Nix copies the whole
-  directory of a `path:` flake to the store and identifies it by the same hash.
-  Each repository compares the hash with the directory in a `nix eval` that
-  doesn't evaluate the flake, and refetches when a file in the directory
-  changes.
+  output of each package in the `packages` output for each system. Nix copies
+  the whole directory of a `path:` flake to the store and identifies it by the
+  same hash. Each repository compares the hash with the directory in a
+  `nix eval` that doesn't evaluate the flake, and refetches when a file in the
+  directory changes.
 - The flake directory should be a subdirectory of a Bazel package, without a
   `BUILD.bazel` file or the pins. A file in the directory changes the hash, and
   the `flake_pins` macro hashes only the files of its own package.

@@ -47,8 +47,9 @@ _package = tag_class(
             doc = "Name of the repository",
         ),
         "binaries": attr.string_list(
-            doc = "Executables in `bin/` of the package. Each one is a " +
-                  "`native_binary` target with the name of the executable.",
+            doc = "Executables in `bin/` of the `out` output. Each one is " +
+                  "a `native_binary` target with the name of the " +
+                  "executable.",
         ),
         "build_file_content": attr.string(
             doc = "Content of the `BUILD.bazel` file of the repository, " +
@@ -58,7 +59,15 @@ _package = tag_class(
             mandatory = True,
             doc = "Name of a `flake` tag of this module",
         ),
-        "output": attr.string(
+        "outputs": attr.string_list(
+            default = ["out"],
+            doc = "Outputs of the package, e.g. `dev` for the headers of a " +
+                  "library. The contents of `out` are at the root of the " +
+                  "repository, and every other output is a directory named " +
+                  "after it, e.g. `lib/libz.so` of `out` and " +
+                  "`dev/include/zlib.h` of `dev`.",
+        ),
+        "package": attr.string(
             doc = "Name of the package in the `packages` output of the " +
                   "flake. Defaults to `name`.",
         ),
@@ -71,6 +80,10 @@ def _build_file_content(package):
         return package.build_file_content
     if not package.binaries:
         fail("package {} sets neither binaries nor build_file_content".format(
+            package.name,
+        ))
+    if "out" not in package.outputs:
+        fail("package {} sets binaries without the out output".format(
             package.name,
         ))
 
@@ -111,7 +124,8 @@ def _flake_pins_impl(mctx):
                 build_file_content = _build_file_content(package),
                 flake = flake.flake,
                 nix_options = flake.nix_options,
-                output = package.output or package.name,
+                outputs = package.outputs,
+                package = package.package or package.name,
                 pins = flake.pins,
             )
 

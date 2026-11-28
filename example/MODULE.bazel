@@ -7,6 +7,10 @@ local_path_override(
 )
 
 bazel_dep(
+    name = "rules_cc",
+    version = "0.1.1",
+)
+bazel_dep(
     name = "rules_shell",
     # the minimum version that flake_pins requires, which the Bazel 7.1.0 jobs
     # check with `--check_direct_dependencies=error`
@@ -25,4 +29,25 @@ flake_pins.package(
     binaries = ["hello"],
     flake = "example",
 )
-use_repo(flake_pins, "hello")
+flake_pins.package(
+    name = "zlib",
+    build_file_content = """
+filegroup(
+    name = "headers",
+    srcs = glob(["dev/include/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libraries",
+    srcs = glob(["lib/libz.*"]),
+    visibility = ["//visibility:public"],
+)
+""",
+    flake = "example",
+    outputs = [
+        "out",
+        "dev",
+    ],
+)
+use_repo(flake_pins, "hello", "zlib")
