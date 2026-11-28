@@ -25,5 +25,4 @@ exec "$BIT_BAZEL_BINARY" test \
   --lockfile_mode=off \
   --check_direct_dependencies=error \
   --deleted_packages=multiple_outputs \
-  //... \
-  //:pins_test
+  //...

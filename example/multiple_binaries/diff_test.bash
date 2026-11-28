@@ -1,16 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Both executables are in the store path of `diffutils` that pins.json pins.
-for binary in "$CMP" "$DIFF"; do
-  store_path=$(realpath "$binary")
-  store_path=${store_path%/bin/*}
-  if ! grep -q "\"${store_path}\"" "$PINS"; then
-    echo "$binary is in $store_path, which $PINS doesn't pin" >&2
-    exit 1
-  fi
-done
-
 a="$TEST_TMPDIR/a"
 b="$TEST_TMPDIR/b"
 echo a > "$a"

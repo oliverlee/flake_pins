@@ -19,10 +19,38 @@ let
         value = package.${output}.outPath;
       }) (package.outputs or [ "out" ])
     );
+
+  # The directories and files in `dir`, including `dir`.
+  tree =
+    dir:
+    let
+      entries = builtins.readDir dir;
+      subtrees = map (
+        name:
+        let
+          path = "${dir}/${name}";
+        in
+        if entries.${name} == "directory" then
+          tree path
+        else
+          {
+            dirs = [ ];
+            files = [ path ];
+          }
+      ) (builtins.attrNames entries);
+    in
+    {
+      dirs = [ dir ] ++ builtins.concatMap (subtree: subtree.dirs) subtrees;
+      files = builtins.concatMap (subtree: subtree.files) subtrees;
+    };
 in
 {
+  # The NAR hash of the flake directory `dir`, and the directories and files in
+  # it, which the extension watches.
+  scan = dir: tree dir // { hash = narHash dir; };
+
   # The pins of the flake in `dir`.
-  generate = dir: {
+  pins = dir: {
     hash = narHash dir;
     paths = builtins.mapAttrs (
       _system: builtins.mapAttrs (_package: outputPaths)

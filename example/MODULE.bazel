@@ -19,7 +19,6 @@ flake_pins = use_extension("@flake_pins//:extensions.bzl", "flake_pins")
 flake_pins.flake(
     name = "example",
     flake_file = "//:flake/flake.nix",
-    pins = "//:pins.json",
 )
 flake_pins.package(
     name = "diff",
@@ -45,15 +44,6 @@ cc_library(
     srcs = glob(["lib/libz.*"]),
     hdrs = glob(["dev/include/*.h"]),
     includes = ["dev/include"],
-    visibility = ["//visibility:public"],
-)
-
-filegroup(
-    name = "files",
-    srcs = glob([
-        "dev/include/*.h",
-        "lib/libz.*",
-    ]),
     visibility = ["//visibility:public"],
 )
 """,
