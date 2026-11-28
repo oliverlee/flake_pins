@@ -10,6 +10,10 @@ _BUILD_TIMEOUT_SECONDS = 30 * 60
 
 _PINS_NIX = Label("//private:pins.nix")
 
+# `nix build --out-link <prefix>` links `out` at `<prefix>` and every other
+# output at `<prefix>-<output>`.
+_OUT_LINK_PREFIX = "flake_pins/out-link"
+
 # Evaluates to the pinned store path of each output of the package for this
 # system. Fails if the pins are stale.
 _PINNED_PATHS_EXPR = """
@@ -71,21 +75,20 @@ def _fetch(rctx, *, store_path, out_link):
         return last_line(fetched.stderr)
     return None
 
-def _build(rctx, *, flake_dir, installable, out_link):
+def _build(rctx, *, flake_dir, installable):
     """Builds an output of the package from the flake.
 
     Args:
       rctx: The repository context.
       flake_dir: Directory of the flake, a path without symlinks.
       installable: The output in the flake, e.g. `zlib^dev`.
-      out_link: Path of the out link to create in the repository.
     """
     built = nix(
         rctx,
         [
             "build",
             "--out-link",
-            out_link,
+            _OUT_LINK_PREFIX,
             "path:{}#{}".format(flake_dir, installable),
         ] + rctx.attr.nix_options,
         timeout = _BUILD_TIMEOUT_SECONDS,
@@ -107,7 +110,9 @@ def _flake_package_impl(rctx):
 
         # The out link keeps Nix from garbage collecting the store path until
         # the repository is deleted.
-        out_link = "flake_pins/out-link-" + output
+        out_link = _OUT_LINK_PREFIX
+        if output != "out":
+            out_link += "-" + output
 
         if pinned.reason:
             reason = pinned.reason
@@ -131,7 +136,6 @@ def _flake_package_impl(rctx):
                 rctx,
                 flake_dir = flake_dir,
                 installable = installable,
-                out_link = out_link,
             )
 
         store_path = rctx.path(out_link).realpath
