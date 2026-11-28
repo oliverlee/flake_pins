@@ -10,3 +10,7 @@ common --experimental_repository_cache_hardlinks
 test --test_output=errors
 test --test_summary=detailed
 test --test_verbose_timeout_warnings
+
+# don't warn when a dependency resolves above the version requested in
+# MODULE.bazel
+common --check_direct_dependencies=off

@@ -45,7 +45,7 @@ def _pinned_path(rctx, flake_dir):
             dir = json.encode(str(flake_dir)),
             package = json.encode(rctx.attr.output),
             pins = json.encode(str(rctx.path(rctx.attr.pins))),
-            pins_nix = rctx.path(_PINS_NIX),
+            pins_nix = json.encode(str(rctx.path(_PINS_NIX))),
         ),
     ])
     if result.return_code != 0:

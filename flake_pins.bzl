@@ -23,7 +23,7 @@ dir="$$(realpath "$$(mktemp -d)")"
 XDG_CACHE_HOME="$$(mktemp -d)" \\
 nix --extra-experimental-features 'nix-command flakes' \\
   eval --impure --json --pretty --expr "
-    (import $$PWD/$(execpath {pins_nix})).generate \\"$$dir/{dir}\\"" \\
+    (import \\"$$PWD/$(execpath {pins_nix})\\").generate \\"$$dir/{dir}\\"" \\
   > $@
 """
 
