@@ -1,0 +1,50 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  example:
+    strategy:
+      fail-fast: false
+      matrix:
+        system:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+          - macos-latest
+        bazel_version:
+          - pinned
+          - 9.x
+        include:
+          - bazel_version: pinned
+            lockfile_mode: error
+          # other Bazel versions may write a different lockfile
+          - bazel_version: 9.x
+            lockfile_mode: update
+    runs-on: ${{ matrix.system }}
+    env:
+      USE_BAZEL_VERSION: ${{ matrix.bazel_version != 'pinned' && matrix.bazel_version || '' }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: example
+    steps:
+    - uses: actions/checkout@v4
+    - uses: nixbuild/nix-quick-install-action@v32
+    - run: |
+        echo "common --lockfile_mode=${{ matrix.lockfile_mode }}" >> ~/.bazelrc
+
+    - name: test
+      run: |
+        bazelisk test //...
+
+    - name: check the pins
+      run: |
+        bazelisk test //:pins_test
