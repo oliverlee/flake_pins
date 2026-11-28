@@ -4,10 +4,6 @@ load(":nix.bzl", "last_line", "nix")
 
 visibility("//...")
 
-# Building a package that isn't cached can take longer than the 10 minute
-# default timeout of `repository_ctx.execute`.
-_BUILD_TIMEOUT_SECONDS = 30 * 60
-
 def _copy_flake(rctx, dest):
     """Copies the files of the flake into `dest`.
 
@@ -47,6 +43,7 @@ def _realise(rctx, out_link):
             rctx,
             ["build", "--out-link", out_link, rctx.attr.store_path] +
             rctx.attr.nix_options,
+            timeout = rctx.attr.fetch_timeout,
         )
         if fetched.return_code == 0:
             return rctx.path(out_link).realpath
@@ -66,7 +63,7 @@ def _realise(rctx, out_link):
             out_link,
             "path:{}#{}".format(flake_dir, rctx.attr.output),
         ] + rctx.attr.nix_options,
-        timeout = _BUILD_TIMEOUT_SECONDS,
+        timeout = rctx.attr.build_timeout,
     )
     if built.return_code != 0:
         fail("failed to build {}:\n{}".format(rctx.attr.output, built.stderr))
@@ -87,9 +84,17 @@ flake_package = repository_rule(
     implementation = _flake_package_impl,
     attrs = {
         "build_file_content": attr.string(mandatory = True),
+        "build_timeout": attr.int(
+            mandatory = True,
+            doc = "Seconds that building the package from the flake may take",
+        ),
         "data": attr.label_list(
             doc = "Other files in the package of `flake` that evaluating " +
                   "the flake reads",
+        ),
+        "fetch_timeout": attr.int(
+            mandatory = True,
+            doc = "Seconds that fetching the pinned store path may take",
         ),
         "flake": attr.label(
             mandatory = True,

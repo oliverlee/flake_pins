@@ -68,6 +68,14 @@ _package = tag_class(
             doc = "Content of the `BUILD.bazel` file of the repository, " +
                   "instead of the `binaries` targets",
         ),
+        "build_timeout": attr.int(
+            default = 30 * 60,
+            doc = "Seconds that building the package from the flake may take",
+        ),
+        "fetch_timeout": attr.int(
+            default = 10 * 60,
+            doc = "Seconds that fetching the pinned store path may take",
+        ),
         "flake": attr.string(
             mandatory = True,
             doc = "Name of a `flake` tag of this module",
@@ -182,7 +190,9 @@ def _flake_pins_impl(mctx):
             flake_package(
                 name = package.name,
                 build_file_content = _build_file_content(package),
+                build_timeout = package.build_timeout,
                 data = flake.tag.data,
+                fetch_timeout = package.fetch_timeout,
                 flake = flake.tag.flake,
                 flake_lock = flake.tag.flake_lock,
                 nix_options = flake.tag.nix_options,
