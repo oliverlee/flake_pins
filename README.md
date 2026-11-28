@@ -70,6 +70,23 @@ common --action_env=PATH
 `@hello` is a `native_binary` of `bin/hello` in the `hello` package of the
 flake. Pass `build_file_content` instead of `binaries` for other targets.
 
+A package with several programs lists each one in `binaries`. `package` names
+the package of the flake when it differs from `name`:
+
+```starlark
+flake_pins.package(
+    name = "diff",
+    binaries = [
+        "cmp",
+        "diff",
+    ],
+    flake = "tools",
+    package = "diffutils",
+)
+```
+
+`@diff` is `diff`, and `@diff//:cmp` is `cmp`.
+
 nixpkgs splits most libraries into several outputs, e.g. headers in `dev` and
 shared libraries in `out`. Like `nix build`, the contents of `out` are at the
 root of the repository, and every other output is a directory named after it:

@@ -1,0 +1,16 @@
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+sh_test(
+    name = "diff_test",
+    srcs = ["diff_test.bash"],
+    data = [
+        "//:pins.json",
+        "@diff",
+        "@diff//:cmp",
+    ],
+    env = {
+        "CMP": "$(rootpath @diff//:cmp)",
+        "DIFF": "$(rootpath @diff)",
+        "PINS": "$(rootpath //:pins.json)",
+    },
+)

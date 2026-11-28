@@ -25,6 +25,15 @@ flake_pins.flake(
     pins = "//:pins.json",
 )
 flake_pins.package(
+    name = "diff",
+    binaries = [
+        "cmp",
+        "diff",
+    ],
+    flake = "example",
+    package = "diffutils",
+)
+flake_pins.package(
     name = "hello",
     binaries = ["hello"],
     flake = "example",
@@ -50,4 +59,4 @@ filegroup(
         "dev",
     ],
 )
-use_repo(flake_pins, "hello", "zlib")
+use_repo(flake_pins, "diff", "hello", "zlib")
