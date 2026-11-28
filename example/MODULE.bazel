@@ -38,9 +38,25 @@ flake_pins.package(
     binaries = ["hello"],
     flake = "example",
 )
-flake_pins.package(
+use_repo(flake_pins, "diff", "hello")
+
+# `use_repo_rule` instead of a `package` tag: `build_file_content` loads
+# `rules_cc`, which only this module depends on.
+flake_package = use_repo_rule("@flake_pins//:flake_package.bzl", "flake_package")
+
+flake_package(
     name = "zlib",
     build_file_content = """
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+cc_library(
+    name = "zlib",
+    srcs = [":libraries"],
+    hdrs = [":headers"],
+    includes = ["dev/include"],
+    visibility = ["//visibility:public"],
+)
+
 filegroup(
     name = "headers",
     srcs = glob(["dev/include/*.h"]),
@@ -53,10 +69,11 @@ filegroup(
     visibility = ["//visibility:public"],
 )
 """,
-    flake = "example",
+    flake = "//:flake/flake.nix",
     outputs = [
         "out",
         "dev",
     ],
+    package = "zlib",
+    pins = "//:pins.json",
 )
-use_repo(flake_pins, "diff", "hello", "zlib")

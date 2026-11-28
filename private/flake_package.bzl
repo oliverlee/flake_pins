@@ -149,7 +149,10 @@ def _flake_package_impl(rctx):
 flake_package = repository_rule(
     implementation = _flake_package_impl,
     attrs = {
-        "build_file_content": attr.string(mandatory = True),
+        "build_file_content": attr.string(
+            mandatory = True,
+            doc = "Content of the `BUILD.bazel` file of the repository",
+        ),
         "flake": attr.label(
             mandatory = True,
             doc = "`flake.nix` of the flake",
@@ -158,7 +161,7 @@ flake_package = repository_rule(
             doc = "Options to `nix build`, e.g. `--option` settings",
         ),
         "outputs": attr.string_list(
-            mandatory = True,
+            default = ["out"],
             doc = "Outputs of the package. The contents of `out` are at " +
                   "the root of the repository, and every other output is a " +
                   "directory named after it.",

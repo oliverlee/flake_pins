@@ -115,6 +115,39 @@ filegroup(
 )
 ```
 
+A repository that the extension creates can only load rulesets that
+`flake_pins` depends on. To load another ruleset in `build_file_content`, e.g.
+`rules_cc`, declare the repository with `use_repo_rule`, which resolves loads
+with the repository mapping of your module:
+
+```starlark
+flake_package = use_repo_rule("@flake_pins//:flake_package.bzl", "flake_package")
+
+flake_package(
+    name = "zlib",
+    build_file_content = """
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+cc_library(
+    name = "zlib",
+    srcs = glob(["lib/libz.*"]),
+    hdrs = glob(["dev/include/*.h"]),
+    includes = ["dev/include"],
+    visibility = ["//visibility:public"],
+)
+""",
+    flake = "//nix:flake/flake.nix",
+    outputs = [
+        "out",
+        "dev",
+    ],
+    package = "zlib",
+    pins = "//nix:pins.json",
+)
+```
+
+`@zlib` is the `cc_library`.
+
 After changing the flake, update the pins:
 
 ```sh
