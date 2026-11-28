@@ -14,3 +14,10 @@ sh_test(
         "PINS_NIX": "$(rootpath //private:pins.nix)",
     },
 )
+
+sh_test(
+    name = "pins_test_test",
+    srcs = ["pins_test_test.bash"],
+    data = ["//private:pins_test.bash"],
+    env = {"PINS_TEST": "$(rootpath //private:pins_test.bash)"},
+)
