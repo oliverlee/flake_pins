@@ -53,6 +53,7 @@ bazel_binaries = use_extension(
 )
 bazel_binaries.download(version_file = "//:.bazelversion")
 bazel_binaries.download(version = "7.1.0")
+bazel_binaries.download(version = "7.4.0")
 bazel_binaries.download(version = "8.x")
 bazel_binaries.download(version = "9.x")
 use_repo(
@@ -61,6 +62,7 @@ use_repo(
     "bazel_binaries_bazelisk",
     "build_bazel_bazel_.bazelversion",
     "build_bazel_bazel_7_1_0",
+    "build_bazel_bazel_7_4_0",
     "build_bazel_bazel_8_x",
     "build_bazel_bazel_9_x",
 )

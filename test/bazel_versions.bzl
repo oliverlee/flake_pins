@@ -6,19 +6,34 @@ visibility(["//test/..."])
 
 # the versions of Bazel and their flags, starting with the minimum version
 #
+# `inject_repo` needs Bazel 7.4.0.
+#
 # `--experimental_remote_repo_contents_cache` keeps reproducible repos, e.g.
-# registry modules, in the remote cache. Bazel 7.1.0 doesn't have the flag.
+# registry modules, in the remote cache. Bazel 7 doesn't have the flag.
 BAZEL_VERSIONS = [
+    {
+        "flags": [
+            "--config=bazel7",
+            # `multiple_outputs/` needs `inject_repo`
+            "--deleted_packages=multiple_outputs",
+            "--lockfile_mode=off",
+        ],
+        "inject_repo": False,
+        "startup_flags": [],
+        "version": "7.1.0",
+    },
     {
         "flags": [
             "--config=bazel7",
             "--lockfile_mode=off",
         ],
+        "inject_repo": True,
         "startup_flags": [],
-        "version": "7.1.0",
+        "version": "7.4.0",
     },
     {
         "flags": ["--config=bazel8"],
+        "inject_repo": True,
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "pinned",
     },
@@ -27,6 +42,7 @@ BAZEL_VERSIONS = [
             "--config=bazel8",
             "--lockfile_mode=off",
         ],
+        "inject_repo": True,
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "8.x",
     },
@@ -35,6 +51,7 @@ BAZEL_VERSIONS = [
             "--config=bazel9",
             "--lockfile_mode=off",
         ],
+        "inject_repo": True,
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "9.x",
     },

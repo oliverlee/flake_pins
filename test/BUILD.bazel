@@ -18,6 +18,7 @@ sh_binary(
         env = {
             "BAZEL_STARTUP_OPTS": " ".join(bazel["startup_flags"]),
             "BAZEL_TEST_OPTS": " ".join(bazel["flags"]),
+            "INJECT_REPO": "1" if bazel["inject_repo"] else "",
         },
         runner = "example.bash",
     )
@@ -37,4 +38,6 @@ sh_binary(
         runner = "build_from_flake.bash",
     )
     for bazel in BAZEL_VERSIONS
+    # `multiple_outputs/` needs `inject_repo`
+    if bazel["inject_repo"]
 ]

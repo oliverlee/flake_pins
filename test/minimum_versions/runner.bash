@@ -9,8 +9,9 @@ set -euo pipefail
 
 cd example
 
-# buildozer exits with 3 when it doesn't change a file
-"$RUNFILES_DIR/$BUILDOZER" 'delete' -:%bazel_dep \
+# `inject_repo` names repos of the deleted `bazel_dep`s, e.g. `rules_cc`.
+# buildozer exits with 3 when it doesn't change a file.
+"$RUNFILES_DIR/$BUILDOZER" 'delete' -:%bazel_dep -:%inject_repo \
   < MODULE.bazel > MODULE.bazel.new || (($? == 3))
 {
   cat MODULE.bazel.new "$RUNFILES_DIR/$DEPS_FILE"

@@ -1,44 +1,19 @@
-load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-
-# TODO(#19): define the `cc_library` in `@zlib` and remove the copy. Until
-# then, `build_file_content` can't load `rules_cc`, and `includes` of a
-# `cc_library` here can't name a directory in `@zlib`.
-genrule(
-    name = "zlib_headers",
-    srcs = ["@zlib//:headers"],
-    outs = [
-        "include/zconf.h",
-        "include/zlib.h",
-    ],
-    cmd = "cp $(SRCS) $(RULEDIR)/include",
-)
-
-cc_library(
-    name = "zlib",
-    srcs = ["@zlib//:libraries"],
-    hdrs = [":zlib_headers"],
-    strip_include_prefix = "include",
-)
 
 cc_test(
     name = "zlib_test",
     srcs = ["zlib_test.cpp"],
-    deps = [":zlib"],
+    deps = ["@zlib"],
 )
 
 sh_test(
     name = "zlib_pinned_test",
     srcs = ["pinned_test.bash"],
-    args = [
-        "$(rootpaths @zlib//:headers)",
-        "$(rootpaths @zlib//:libraries)",
-    ],
+    args = ["$(rootpaths @zlib//:files)"],
     data = [
         "//:pins.json",
-        "@zlib//:headers",
-        "@zlib//:libraries",
+        "@zlib//:files",
     ],
     env = {"PINS": "$(rootpath //:pins.json)"},
 )
