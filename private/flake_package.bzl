@@ -96,7 +96,7 @@ def _build(rctx, *, flake_dir, installable, out_link):
 def _flake_package_impl(rctx):
     # A `path:` flake can't use a path with a symlink in it, e.g. a module
     # added with `local_path_override`.
-    flake_dir = rctx.path(rctx.attr.flake).realpath.dirname
+    flake_dir = rctx.path(rctx.attr.flake_file).realpath.dirname
 
     # The hash of the flake directory covers every file in it.
     rctx.watch_tree(flake_dir)
@@ -150,7 +150,7 @@ flake_package = repository_rule(
     implementation = _flake_package_impl,
     attrs = {
         "build_file_content": attr.string(mandatory = True),
-        "flake": attr.label(
+        "flake_file": attr.label(
             mandatory = True,
             doc = "`flake.nix` of the flake",
         ),

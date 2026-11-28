@@ -23,8 +23,7 @@ bazel_dep(name = "flake_pins", version = "...")
 flake_pins = use_extension("@flake_pins//:extensions.bzl", "flake_pins")
 flake_pins.flake(
     name = "tools",
-    flake = "//nix:flake/flake.nix",
-    flake_lock = "//nix:flake/flake.lock",
+    flake_file = "//nix:flake/flake.nix",
     pins = "//nix:pins.json",
 )
 flake_pins.package(
@@ -42,8 +41,7 @@ load("@flake_pins//:flake_pins.bzl", "flake_pins")
 
 flake_pins(
     name = "pins",
-    flake = "flake/flake.nix",
-    flake_lock = "flake/flake.lock",
+    flake_file = "flake/flake.nix",
     tags = ["manual"],
 )
 ```
