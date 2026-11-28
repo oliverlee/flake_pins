@@ -11,7 +11,21 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  example:
+  integration-test-targets:
+    runs-on: ubuntu-latest
+    outputs:
+      tests: ${{ steps.query.outputs.tests }}
+    steps:
+    - uses: actions/checkout@v4
+    - uses: ./.github/actions/ci-env-setup
+      with:
+        buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
+    - id: query
+      run: |
+        echo "tests=$(bazelisk query 'tests(//test/...)' | jq -R -s -c 'split("\n")[:-1]')" >> "$GITHUB_OUTPUT"
+
+  integration-tests:
+    needs: integration-test-targets
     strategy:
       fail-fast: false
       matrix:
@@ -19,64 +33,15 @@ jobs:
           - ubuntu-latest
           - ubuntu-24.04-arm
           - macos-latest
-        bazel_version:
-          # the minimum version, with the minimum versions of the dependencies
-          - 7.1.0
-          - pinned
-          - 8.x
-          - 9.x
-        include:
-          # Bazel 7 can't read the lockfile of Bazel 8
-          - bazel_version: 7.1.0
-            lockfile_mode: "off"
-            config: bazel7
-          - bazel_version: pinned
-            lockfile_mode: error
-            config: bazel8
-          # other Bazel versions may write a different lockfile
-          - bazel_version: 8.x
-            lockfile_mode: update
-            config: bazel8
-          - bazel_version: 9.x
-            lockfile_mode: update
-            config: bazel9
+        test: ${{ fromJSON(needs.integration-test-targets.outputs.tests) }}
     runs-on: ${{ matrix.system }}
-    env:
-      USE_BAZEL_VERSION: ${{ matrix.bazel_version != 'pinned' && matrix.bazel_version || '' }}
-    defaults:
-      run:
-        shell: bash
-        working-directory: example
     steps:
     - uses: actions/checkout@v4
     - uses: ./.github/actions/ci-env-setup
       with:
         buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
     - run: |
-        echo "common --lockfile_mode=${{ matrix.lockfile_mode }}" >> ~/.bazelrc
-        # replace repos that probe the host, e.g. for Xcode, with stubs. Only
-        # example/ defines the configs.
-        echo "common --config=${{ matrix.config }}" >> user.bazelrc
-
-    - name: use the minimum versions
-      if: matrix.bazel_version == '7.1.0'
-      run: |
-        # Bazel 7.1.0 doesn't have the remote repo contents cache, and a startup
-        # option can't be set per Bazel version
-        sed -i.bak '/^startup --experimental_remote_repo_contents_cache$/d' \
-          ../tools/remote-cache.bazelrc
-        # fail if a dependency resolves above the version that MODULE.bazel
-        # requests
-        echo "common --check_direct_dependencies=error" >> ~/.bazelrc
-        (cd .. && bazelisk mod graph --ignore_dev_dependency > /dev/null)
-
-    - name: test
-      run: |
-        bazelisk test //...
-
-    - name: pins test
-      run: |
-        bazelisk test //:pins_test
+        bazelisk test --test_output=streamed ${{ matrix.test }}
 
   format:
     runs-on: ubuntu-latest
@@ -96,8 +61,8 @@ jobs:
     runs-on: ubuntu-latest
     if: always()
     needs:
-      - example
       - format
+      - integration-tests
     steps:
     - uses: Kesin11/actions-timeline@v2
     - uses: re-actors/alls-green@release/v1

@@ -12,8 +12,6 @@ bazel_dep(
 )
 bazel_dep(
     name = "rules_shell",
-    # the minimum version that flake_pins requires, which the Bazel 7.1.0 jobs
-    # check with `--check_direct_dependencies=error`
     version = "0.2.0",
 )
 

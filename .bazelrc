@@ -1,3 +1,7 @@
+# Keep reproducible repos, e.g. registry modules, in the remote cache. Flake
+# repos aren't reproducible: they symlink to the local Nix store.
+startup --experimental_remote_repo_contents_cache
+
 import %workspace%/tools/common.bazelrc
 import %workspace%/tools/remote-cache.bazelrc
 

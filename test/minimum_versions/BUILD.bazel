@@ -1,0 +1,36 @@
+load("@bazel_binaries//:defs.bzl", "bazel_binaries")
+load("//test:bazel_integration_test.bzl", "bazel_integration_test")
+load("//test:bazel_versions.bzl", "BAZEL_VERSIONS")
+
+# 'print' writes '(missing)' for an attribute that isn't set, and buildozer
+# exits with 3 when it doesn't change a file
+genrule(
+    name = "deps",
+    srcs = ["//:MODULE.bazel"],
+    outs = ["deps.MODULE.bazel"],
+    cmd = """
+{ $(execpath @buildifier_prebuilt//:buildozer) \\
+  'print name version dev_dependency' \\
+  -:%bazel_dep < $< || (( $$? == 3 )); } |
+while read -r name version dev_dependency; do
+  if [[ "$$dev_dependency" != True ]]; then
+    echo "bazel_dep(name = \\"$$name\\", version = \\"$$version\\")"
+  fi
+done > $@
+""",
+    tools = ["@buildifier_prebuilt//:buildozer"],
+)
+
+bazel_integration_test(
+    name = "minimum_versions",
+    bazel_binary = bazel_binaries.label(BAZEL_VERSIONS[0]["version"]),
+    data = [
+        ":deps",
+        "@buildifier_prebuilt//:buildozer",
+    ],
+    env = {
+        "BUILDOZER": "$(rlocationpath @buildifier_prebuilt//:buildozer)",
+        "DEPS_FILE": "$(rlocationpath :deps)",
+    },
+    runner = "runner.bash",
+)

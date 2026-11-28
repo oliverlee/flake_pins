@@ -1,8 +1,3 @@
-# Keep reproducible repos, e.g. registry modules, in the remote cache. Flake
-# repos aren't reproducible: they symlink to the local Nix store. Startup
-# options can't be set per config; this applies to every build.
-startup --experimental_remote_repo_contents_cache
-
 common:remote-cache --remote_header=x-buildbuddy-api-key=74Tp9CI7DxnilnI5ZEZ9
 common:remote-cache --remote_cache=grpcs://oliverlee.buildbuddy.io
 common:remote-cache --remote_instance_name=flake_pins-instance-0
