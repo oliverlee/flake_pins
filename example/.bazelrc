@@ -1,9 +1,6 @@
 import %workspace%/../tools/common.bazelrc
 import %workspace%/../tools/remote-cache.bazelrc
 
-# Generating the pins runs `nix`, which isn't on the default PATH of actions.
-common --action_env=PATH
-
 # `rules_swift`, which Bazel 9 adds to the module graph, registers a toolchain
 # from this repo. Its rule runs `swiftc` probes if `swiftc` is on the `PATH`.
 # Nothing here builds Swift.

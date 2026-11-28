@@ -78,6 +78,18 @@ jobs:
       run: |
         bazelisk test //:pins_test
 
+  format:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: ./.github/actions/ci-env-setup
+      with:
+        buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
+
+    - name: check format
+      run: |
+        bazelisk run //tools:format.check
+
   # https://emmer.dev/blog/skippable-github-status-checks-aren-t-really-required/
   # https://github.com/marketplace/actions/alls-green
   all:
@@ -85,6 +97,7 @@ jobs:
     if: always()
     needs:
       - example
+      - format
     steps:
     - uses: Kesin11/actions-timeline@v2
     - uses: re-actors/alls-green@release/v1
