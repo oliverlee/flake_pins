@@ -1,0 +1,14 @@
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+sh_test(
+    name = "hello_test",
+    srcs = ["hello_test.bash"],
+    data = [
+        "//:pins.json",
+        "@hello",
+    ],
+    env = {
+        "HELLO": "$(rootpath @hello)",
+        "PINS": "$(rootpath //:pins.json)",
+    },
+)

@@ -1,3 +1,3 @@
 pkgs: {
-  inherit (pkgs) hello;
+  inherit (pkgs) hello zlib;
 }
