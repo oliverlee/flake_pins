@@ -66,25 +66,29 @@ common --action_env=PATH
 ```
 
 `@hello` is a `native_binary` of `bin/hello` in the `hello` package of the
-flake. Pass `build_file_content` instead of `binaries` for other targets.
+flake.
 
 nixpkgs splits most libraries into several outputs, e.g. headers in `dev` and
 shared libraries in `out`. Like `nix build`, the contents of `out` are at the
-root of the repository, and every other output is a directory named after it:
+root of the repository, and every other output is a directory named after it.
+
+For targets other than binaries, specify the `BUILD` file content of a package
+with `build_file_content`. To load rulesets in it, e.g. `rules_cc`, inject them
+into the extension with
+[`inject_repo`](https://bazel.build/rules/lib/globals/module#inject_repo). This
+can only be used in the root module.
 
 ```starlark
 flake_pins.package(
     name = "zlib",
     build_file_content = """
-filegroup(
-    name = "headers",
-    srcs = glob(["dev/include/*.h"]),
-    visibility = ["//visibility:public"],
-)
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 
-filegroup(
-    name = "libraries",
+cc_library(
+    name = "zlib",
     srcs = glob(["lib/libz.*"]),
+    hdrs = glob(["dev/include/*.h"]),
+    includes = ["dev/include"],
     visibility = ["//visibility:public"],
 )
 """,
@@ -94,7 +98,12 @@ filegroup(
         "dev",
     ],
 )
+use_repo(flake_pins, "zlib")
+
+inject_repo(flake_pins, "rules_cc")
 ```
+
+`@zlib` is the `cc_library`.
 
 After changing the flake, update the pins:
 

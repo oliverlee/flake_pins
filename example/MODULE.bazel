@@ -38,15 +38,22 @@ flake_pins.package(
 flake_pins.package(
     name = "zlib",
     build_file_content = """
-filegroup(
-    name = "headers",
-    srcs = glob(["dev/include/*.h"]),
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+cc_library(
+    name = "zlib",
+    srcs = glob(["lib/libz.*"]),
+    hdrs = glob(["dev/include/*.h"]),
+    includes = ["dev/include"],
     visibility = ["//visibility:public"],
 )
 
 filegroup(
-    name = "libraries",
-    srcs = glob(["lib/libz.*"]),
+    name = "files",
+    srcs = glob([
+        "dev/include/*.h",
+        "lib/libz.*",
+    ]),
     visibility = ["//visibility:public"],
 )
 """,
@@ -57,3 +64,6 @@ filegroup(
     ],
 )
 use_repo(flake_pins, "diff", "hello", "zlib")
+
+# lets `build_file_content` of the packages load `rules_cc`
+inject_repo(flake_pins, "rules_cc")
