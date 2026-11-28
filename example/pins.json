@@ -1,14 +1,35 @@
 {
-  "hash": "797e454079301efb18a7bc30e02c7adea691f378",
+  "hash": "ddab0782820f188a46325c5578515906bc1b2ad6",
   "paths": {
     "aarch64-darwin": {
-      "hello": "/nix/store/39d1dayyys20hmc4mzliz43m8gnrj5bc-hello-2.12.3"
+      "hello": {
+        "out": "/nix/store/39d1dayyys20hmc4mzliz43m8gnrj5bc-hello-2.12.3"
+      },
+      "zlib": {
+        "dev": "/nix/store/kzs7cp1w0sbjg58yf7wy57hzzvhm7ics-zlib-1.3.2-dev",
+        "out": "/nix/store/hrja958ys5zl7csrf9x8k63qxrnv7z90-zlib-1.3.2",
+        "static": "/nix/store/dx1gdkikh5pdl12wxycig503byvca11n-zlib-1.3.2-static"
+      }
     },
     "aarch64-linux": {
-      "hello": "/nix/store/67xf635fy5p8pryn15rwfc5iz63gk0kx-hello-2.12.3"
+      "hello": {
+        "out": "/nix/store/67xf635fy5p8pryn15rwfc5iz63gk0kx-hello-2.12.3"
+      },
+      "zlib": {
+        "dev": "/nix/store/921i8a7s581b7axc6i3awlxqhvkrbbs9-zlib-1.3.2-dev",
+        "out": "/nix/store/j2igg15rnd1jdsbyjkqajjy48fqhfxn6-zlib-1.3.2",
+        "static": "/nix/store/ll5x05g3rl2fff2mr7061l4jaf1v2k03-zlib-1.3.2-static"
+      }
     },
     "x86_64-linux": {
-      "hello": "/nix/store/vmg6xkpgylls4kmzd2di3w4886c34bwp-hello-2.12.3"
+      "hello": {
+        "out": "/nix/store/vmg6xkpgylls4kmzd2di3w4886c34bwp-hello-2.12.3"
+      },
+      "zlib": {
+        "dev": "/nix/store/ssqngilym71i37kf95y5ziczrmc4kwss-zlib-1.3.2-dev",
+        "out": "/nix/store/z40ci0k5kkb1b9w7hb3lnabr8h6dmjsj-zlib-1.3.2",
+        "static": "/nix/store/paid7z3isnfg9kpal3w0y93v2xj6cpbw-zlib-1.3.2-static"
+      }
     }
   }
 }

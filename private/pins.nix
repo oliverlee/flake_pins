@@ -12,6 +12,16 @@ let
         )
       )
     );
+
+  # The store path of each output of `package`.
+  outputPaths =
+    package:
+    builtins.listToAttrs (
+      map (output: {
+        name = output;
+        value = package.${output}.outPath;
+      }) (package.outputs or [ "out" ])
+    );
 in
 {
   # The pins of the flake in `dir`. `dir` must not be or contain a symlink.
@@ -20,12 +30,12 @@ in
     {
       hash = hash { inherit dir files; };
       paths = builtins.mapAttrs (
-        _system: builtins.mapAttrs (_package: package: package.outPath)
+        _system: builtins.mapAttrs (_package: outputPaths)
       ) (builtins.getFlake "path:${dir}").packages;
     };
 
-  # The pinned store path of each package for this system. Throws if the pins in
-  # `pinsFile` are stale or don't list this system.
+  # The pinned store path of each output of each package for this system.
+  # Throws if the pins in `pinsFile` are stale or don't list this system.
   paths =
     {
       pinsFile,

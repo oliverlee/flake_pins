@@ -58,6 +58,30 @@ common --action_env=PATH
 flake. Pass `build_file_content` instead of `binaries` for other targets; the
 contents of the package are at the root of the repository.
 
+nixpkgs splits most libraries into several outputs, e.g. headers in `dev` and
+shared libraries in `out`. With several `outputs`, each output is a directory
+named after it:
+
+```starlark
+flake_pins.package(
+    name = "zlib",
+    build_file_content = """
+cc_library(
+    name = "zlib",
+    srcs = glob(["out/lib/libz.*"]),
+    hdrs = glob(["dev/include/*.h"]),
+    includes = ["dev/include"],
+    visibility = ["//visibility:public"],
+)
+""",
+    flake = "tools",
+    outputs = [
+        "out",
+        "dev",
+    ],
+)
+```
+
 After changing the flake, update the pins:
 
 ```sh
@@ -74,9 +98,9 @@ fetched from its pin.
 ## Details
 
 - The pins are a hash of the files of the flake and the store path of each
-  package in the `packages` output for each system. The extension compares the
-  hash with the files in a single `nix eval`, and passes each repository its
-  store path for the current system.
+  output of each package in the `packages` output for each system. The
+  extension compares the hash with the files in a single `nix eval`, and passes
+  each repository the store paths of its outputs for the current system.
 - If a flake reads other files, e.g. a `path:` input or an imported `.nix` file,
   list them in `data` of both the `flake` tag and the `flake_pins` macro. They
   must be in the package of `flake.nix`. The hash covers them, and they are

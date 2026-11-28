@@ -28,20 +28,23 @@ def _copy_flake(rctx, dest):
 
     return rctx.path("{}/flake.nix".format(dest)).realpath.dirname
 
-def _realise(rctx, out_link):
-    """Fetches the pinned store path of the package, or builds the package.
+def _realise(rctx, output, out_link):
+    """Fetches the pinned store path of an output, or builds the output.
 
     Args:
       rctx: The repository context.
+      output: Name of the output of the package, e.g. `out` or `dev`.
       out_link: Path of the out link to create in the repository.
 
     Returns:
-      The store path of the `out` output of the package.
+      The store path of the output.
     """
-    if rctx.attr.store_path:
+    installable = "{}^{}".format(rctx.attr.package, output)
+    store_path = rctx.attr.store_paths.get(output)
+    if store_path:
         fetched = nix(
             rctx,
-            ["build", "--out-link", out_link, rctx.attr.store_path] +
+            ["build", "--out-link", out_link, store_path] +
             rctx.attr.nix_options,
             timeout = rctx.attr.fetch_timeout,
         )
@@ -52,13 +55,10 @@ def _realise(rctx, out_link):
         reason = "no pinned store path"
 
     if rctx.getenv("FLAKE_PINS_REQUIRE_PINS") == "1":
-        fail("not building {} from the flake: {}".format(
-            rctx.attr.output,
-            reason,
-        ))
+        fail("not building {} from the flake: {}".format(installable, reason))
 
     # buildifier: disable=print
-    print("building {} from the flake: {}".format(rctx.attr.output, reason))
+    print("building {} from the flake: {}".format(installable, reason))
 
     flake_dir = _copy_flake(rctx, "flake_pins/flake")
     built = nix(
@@ -67,22 +67,27 @@ def _realise(rctx, out_link):
             "build",
             "--out-link",
             out_link,
-            "path:{}#{}".format(flake_dir, rctx.attr.output),
+            "path:{}#{}".format(flake_dir, installable),
         ] + rctx.attr.nix_options,
         timeout = rctx.attr.build_timeout,
     )
     if built.return_code != 0:
-        fail("failed to build {}:\n{}".format(rctx.attr.output, built.stderr))
+        fail("failed to build {}:\n{}".format(installable, built.stderr))
 
     return rctx.path(out_link).realpath
 
 def _flake_package_impl(rctx):
-    # The out link keeps Nix from garbage collecting the store path until the
-    # repository is deleted.
-    store_path = _realise(rctx, "flake_pins/out-link")
+    outputs = rctx.attr.outputs
+    for output in outputs:
+        # The out link keeps Nix from garbage collecting the store path until
+        # the repository is deleted.
+        store_path = _realise(rctx, output, "flake_pins/out-link-" + output)
 
-    for child in store_path.readdir():
-        rctx.symlink(child, child.basename)
+        if len(outputs) > 1:
+            rctx.symlink(store_path, output)
+        else:
+            for child in store_path.readdir():
+                rctx.symlink(child, child.basename)
 
     rctx.file("BUILD.bazel", rctx.attr.build_file_content, executable = False)
 
@@ -113,17 +118,23 @@ flake_package = repository_rule(
         "nix_options": attr.string_list(
             doc = "Options to `nix build`, e.g. `--option` settings",
         ),
-        "output": attr.string(
+        "outputs": attr.string_list(
+            mandatory = True,
+            doc = "Outputs of the package. With one output, its contents are " +
+                  "at the root of the repository; with several, each output " +
+                  "is a directory named after it.",
+        ),
+        "package": attr.string(
             mandatory = True,
             doc = "Name of the package in the `packages` output of the flake",
         ),
-        "store_path": attr.string(
-            doc = "Pinned store path of the package, fetched from a binary " +
+        "store_paths": attr.string_dict(
+            doc = "Pinned store path of each output, fetched from a binary " +
                   "cache",
         ),
     },
     doc = (
-        "Symlinks the contents of a flake package, fetching its pinned store " +
-        "path from a binary cache or building it from the flake"
+        "Symlinks the outputs of a flake package, fetching their pinned " +
+        "store paths from a binary cache or building them from the flake"
     ),
 )

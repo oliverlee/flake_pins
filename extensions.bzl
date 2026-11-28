@@ -80,7 +80,14 @@ _package = tag_class(
             mandatory = True,
             doc = "Name of a `flake` tag of this module",
         ),
-        "output": attr.string(
+        "outputs": attr.string_list(
+            default = ["out"],
+            doc = "Outputs of the package, e.g. `dev` for the headers of a " +
+                  "library. With one output, its contents are at the root " +
+                  "of the repository; with several, each output is a " +
+                  "directory named after it.",
+        ),
+        "package": attr.string(
             doc = "Name of the package in the `packages` output of the " +
                   "flake. Defaults to `name`.",
         ),
@@ -92,15 +99,15 @@ def _files(flake):
     return ["flake.lock", "flake.nix"] + [src.name for src in flake.data]
 
 def _store_paths(mctx, flake):
-    """Returns the pinned store path of each package of a flake.
+    """Returns the pinned store path of each output of each package of a flake.
 
     Args:
       mctx: The module context.
       flake: A `flake` tag.
 
     Returns:
-      A dict from package name to store path, empty if the pins are missing or
-      stale.
+      A dict from package name to a dict from output to store path, empty if
+      the pins are missing or stale.
     """
     if not flake.pins:
         return {}
@@ -186,7 +193,8 @@ def _flake_pins_impl(mctx):
             repos[package.name] = True
 
             flake = flakes[package.flake]
-            output = package.output or package.name
+            flake_package_name = package.package or package.name
+            pinned = flake.store_paths.get(flake_package_name, {})
             flake_package(
                 name = package.name,
                 build_file_content = _build_file_content(package),
@@ -196,8 +204,13 @@ def _flake_pins_impl(mctx):
                 flake = flake.tag.flake,
                 flake_lock = flake.tag.flake_lock,
                 nix_options = flake.tag.nix_options,
-                output = output,
-                store_path = flake.store_paths.get(output, ""),
+                outputs = package.outputs,
+                package = flake_package_name,
+                store_paths = {
+                    output: pinned[output]
+                    for output in package.outputs
+                    if output in pinned
+                },
             )
 
     return mctx.extension_metadata(reproducible = True)

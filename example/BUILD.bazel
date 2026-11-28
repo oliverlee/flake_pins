@@ -20,3 +20,18 @@ sh_test(
         "PINS": "$(rootpath pins.json)",
     },
 )
+
+sh_test(
+    name = "zlib_test",
+    srcs = ["pinned_test.bash"],
+    args = [
+        "$(rootpath @zlib//:header)",
+        "$(rootpaths @zlib//:library)",
+    ],
+    data = [
+        "pins.json",
+        "@zlib//:header",
+        "@zlib//:library",
+    ],
+    env = {"PINS": "$(rootpath pins.json)"},
+)

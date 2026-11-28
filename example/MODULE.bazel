@@ -24,4 +24,25 @@ flake_pins.package(
     binaries = ["hello"],
     flake = "example",
 )
-use_repo(flake_pins, "hello")
+flake_pins.package(
+    name = "zlib",
+    build_file_content = """
+filegroup(
+    name = "header",
+    srcs = ["dev/include/zlib.h"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "library",
+    srcs = glob(["out/lib/libz.*"]),
+    visibility = ["//visibility:public"],
+)
+""",
+    flake = "example",
+    outputs = [
+        "out",
+        "dev",
+    ],
+)
+use_repo(flake_pins, "hello", "zlib")
