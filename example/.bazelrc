@@ -1,3 +1,6 @@
+import %workspace%/../tools/common.bazelrc
+import %workspace%/../tools/remote-cache.bazelrc
+
 # Generating the pins runs `nix`, which isn't on the default PATH of actions.
 common --action_env=PATH
 

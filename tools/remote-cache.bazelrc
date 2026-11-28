@@ -1,0 +1,25 @@
+# Keep reproducible repos, e.g. registry modules, in the remote cache. Flake
+# repos aren't reproducible: they symlink to the local Nix store. Startup
+# options can't be set per config; this applies to every build.
+startup --experimental_remote_repo_contents_cache
+
+common:remote-cache --remote_header=x-buildbuddy-api-key=74Tp9CI7DxnilnI5ZEZ9
+common:remote-cache --remote_cache=grpcs://oliverlee.buildbuddy.io
+common:remote-cache --remote_instance_name=flake_pins-instance-0
+common:remote-cache --remote_timeout=10m
+common:remote-cache --remote_download_outputs=minimal
+common:remote-cache --remote_cache_compression
+common:remote-cache --remote_upload_local_results=false
+
+# Uploads results and build events, which requires an API key that can write,
+# e.g. `--remote_header` and `--bes_header` with
+# `x-buildbuddy-api-key=<read-write API key>`.
+common:remote-cache-write --config=remote-cache
+common:remote-cache-write --remote_upload_local_results=true
+common:remote-cache-write --bes_results_url=https://oliverlee.buildbuddy.io/invocation/
+common:remote-cache-write --bes_backend=grpcs://oliverlee.buildbuddy.io
+common:remote-cache-write --remote_build_event_upload=minimal
+common:remote-cache-write --slim_profile=false
+common:remote-cache-write --experimental_profile_include_primary_output
+common:remote-cache-write --experimental_profile_include_target_label
+common:remote-cache-write --legacy_important_outputs=false
