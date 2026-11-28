@@ -1,0 +1,8 @@
+/.github export-ignore
+/test export-ignore
+# `example/.bazelrc` imports `tools/*.bazelrc`
+/tools/* export-ignore
+/tools/*.bazelrc -export-ignore
+
+MODULE.bazel.lock linguist-generated
+example/MODULE.bazel.lock linguist-generated

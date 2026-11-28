@@ -1,0 +1,4 @@
+exports_files(
+    ["MODULE.bazel"],
+    visibility = ["//test/minimum_versions:__pkg__"],
+)
