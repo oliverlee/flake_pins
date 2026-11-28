@@ -14,3 +14,7 @@ test --test_verbose_timeout_warnings
 # don't warn when a dependency resolves above the version requested in
 # MODULE.bazel
 common --check_direct_dependencies=off
+
+# skip detecting a C++ toolchain from Xcode on macOS
+common --repo_env=BAZEL_USE_CPP_ONLY_TOOLCHAIN=1
+common --repo_env=BAZEL_USE_XCODE_TOOLCHAIN=0

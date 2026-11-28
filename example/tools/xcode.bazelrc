@@ -1,0 +1,6 @@
+# Replace `@local_config_xcode`, which runs `xcrun` for each installed Xcode,
+# with the stub that Bazel generates on Linux. Bazel 7 rejects `+` in
+# repository names, and Bazel 9 loads `xcode_config` from `apple_support`.
+common:bazel7 --override_repository=bazel_tools~xcode_configure_extension~local_config_xcode=%workspace%/tools/local_config_xcode
+common:bazel8 --override_repository=bazel_tools+xcode_configure_extension+local_config_xcode=%workspace%/tools/local_config_xcode
+common:bazel9 --override_repository=bazel_tools+xcode_configure_extension+local_config_xcode=%workspace%/tools/local_config_xcode_bazel9
