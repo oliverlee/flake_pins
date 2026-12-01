@@ -13,15 +13,13 @@ load(":bazel_versions.bzl", "BAZEL_VERSIONS")
         env = {
             "BAZEL_STARTUP_OPTS": " ".join(bazel["startup_flags"]),
             "BAZEL_TEST_OPTS": " ".join(bazel["flags"]),
-            "INJECT_REPO": "1" if bazel["inject_repo"] else "",
-            "LOCKFILE": bazel["lockfile"] or "",
+            "LOCKFILE": bazel["lockfile"],
+            "REMOVE_INJECT_REPO": "" if bazel["inject_repo"] else "1",
         },
         runner = "example.bash",
     )
     for bazel in BAZEL_VERSIONS
 ]
-
-_LOCKFILES = [bazel for bazel in BAZEL_VERSIONS if bazel["lockfile"]]
 
 [
     (
@@ -35,6 +33,7 @@ _LOCKFILES = [bazel for bazel in BAZEL_VERSIONS if bazel["lockfile"]]
                 "BAZEL_OPTS": " ".join(bazel["flags"]),
                 "BAZEL_STARTUP_OPTS": " ".join(bazel["startup_flags"]),
                 "LOCKFILE": bazel["lockfile"],
+                "REMOVE_INJECT_REPO": "" if bazel["inject_repo"] else "1",
             },
             runner = "stale_pins.bash",
             tags = ["manual"],
@@ -42,9 +41,9 @@ _LOCKFILES = [bazel for bazel in BAZEL_VERSIONS if bazel["lockfile"]]
         assert_contains(
             name = test_name,
             actual = test_name + "_log",
-            expected = "MODULE.bazel.lock is no longer up-to-date because the extension '@@flake_pins+//:extensions.bzl%flake_pins' has changed its facts",
+            expected = bazel["stale_pins_error"],
         ),
     )
-    for bazel in _LOCKFILES
+    for bazel in BAZEL_VERSIONS
     for test_name in ["stale_pins_" + bazel["version"]]
 ]

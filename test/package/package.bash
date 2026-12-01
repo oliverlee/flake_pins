@@ -2,8 +2,8 @@
 #
 # Builds '$OUTPUT' of '$PACKAGE' of the flake in 'test/package/flake/' for the
 # test named '$TEST', and writes the log, with whether `flake_package` fetches
-# or builds it, to '$OUT'. If '$NEEDS_FACTS' is set, `bazel mod deps` records
-# the facts first.
+# or builds it, to '$OUT'. If '$NEEDS_LOCKFILE' is set, `bazel mod deps`
+# records the pins in the lockfile first.
 
 set -euo pipefail
 
@@ -40,9 +40,10 @@ delete_package() {
 delete_package
 trap delete_package EXIT
 
-if [[ -n "${NEEDS_FACTS:-}" ]]; then
+if [[ -n "${NEEDS_LOCKFILE:-}" ]]; then
   "$BIT_BAZEL_BINARY" mod deps --lockfile_mode=update > /dev/null
-  # a new server, which reads the facts instead of reusing the extension result
+  # a new server, which reads the lockfile instead of reusing the extension
+  # result
   "$BIT_BAZEL_BINARY" shutdown
   lockfile_mode=error
 else

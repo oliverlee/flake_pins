@@ -79,8 +79,8 @@ store paths in `MODULE.bazel.lock` as
 [facts](https://bazel.build/external/extension), keyed by the NAR hash of the
 flake directory. After changing the flake, any Bazel command updates the
 lockfile, and `--lockfile_mode=error`, e.g. in CI, fails if the recorded store
-paths are stale. Facts are introduced in Bazel 8.5: earlier versions build
-every package from the flake.
+paths are stale. Facts are introduced in Bazel 8.5. Earlier versions record the
+store paths with the repositories that the extension generates.
 
 ## Details
 

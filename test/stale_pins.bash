@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Adds a package to the flake in 'example/', and writes the log of
-# `--lockfile_mode=error` with the stale facts in 'MODULE.bazel.lock' to '$OUT'.
+# `--lockfile_mode=error` with the stale pins in 'MODULE.bazel.lock' to '$OUT'.
 
 set -euo pipefail
 

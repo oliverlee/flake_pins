@@ -10,7 +10,7 @@ _PACKAGE_TESTS = [
         "expect": "fetch",
         "file": "data",
         "name": "fetch_cached",
-        "needs_facts": True,
+        "needs_lockfile": True,
         "output": "data",
         "package": "cached",
     },
@@ -18,15 +18,15 @@ _PACKAGE_TESTS = [
         "expect": "build",
         "file": "data",
         "name": "build_uncached",
-        "needs_facts": False,
+        "needs_lockfile": False,
         "output": "data",
         "package": "build-test",
     },
     {
         "expect": "build",
         "file": "data",
-        "name": "build_uncached_with_facts",
-        "needs_facts": True,
+        "name": "build_uncached_with_lockfile",
+        "needs_lockfile": True,
         "output": "data",
         "package": "build-test",
     },
@@ -60,7 +60,7 @@ _PACKAGE_TESTS = [
                 "FILE": test["file"],
                 "FLAKE": "$(execpath flake/flake.nix)",
                 "MODULE": "$(execpath {})".format(module_file),
-                "NEEDS_FACTS": "1" if test["needs_facts"] else "",
+                "NEEDS_LOCKFILE": "1" if test["needs_lockfile"] else "",
                 "OUTPUT": test["output"],
                 "PACKAGE": test["package"],
                 "TEST": test_name,
@@ -83,7 +83,6 @@ _PACKAGE_TESTS = [
     )
     for bazel in BAZEL_VERSIONS
     for test in _PACKAGE_TESTS
-    if not test["needs_facts"] or bazel["facts"]
     for test_name in ["{}_{}".format(
         test["name"],
         bazel["version"],
@@ -98,7 +97,7 @@ _CACHED_PACKAGE_TESTS = [
     )
     for bazel in BAZEL_VERSIONS
     for test in _PACKAGE_TESTS
-    if test["expect"] == "fetch" and bazel["facts"]
+    if test["expect"] == "fetch"
 ]
 
 [

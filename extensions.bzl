@@ -3,7 +3,6 @@
 load("//private:flake_dir.bzl", "flake_dir")
 load("//private:flake_package.bzl", "flake_package")
 load("//private:nix.bzl", "nix")
-load("//private:pins_file.bzl", "pins_file")
 
 _flake = tag_class(
     attrs = {
@@ -132,6 +131,25 @@ def _pins(mctx, flake, facts):
     pins = facts[hash] if hash in facts else _eval(mctx, "pins", dir)
     return hash, pins
 
+def _package_pins(pins, package):
+    """Returns the pins of a flake, with only the store paths of one package.
+
+    Args:
+      pins: The pins of the flake.
+      package: Name of the package in the `packages` output of the flake.
+
+    Returns:
+      The pins, in the same structure.
+    """
+    return {
+        "hash": pins["hash"],
+        "paths": {
+            system: {package: packages[package]}
+            for system, packages in pins["paths"].items()
+            if package in packages
+        },
+    }
+
 def _build_file_content(package):
     if package.build_file_content:
         return package.build_file_content
@@ -160,7 +178,9 @@ native_binary(
     )
 
 def _flake_pins_impl(mctx):
-    # Bazel 8.5 records facts in `MODULE.bazel.lock`.
+    # Bazel 8.5 records facts in `MODULE.bazel.lock`. Earlier versions record
+    # pins in the extension-generated repositories by marking the extension as
+    # *not* reproducible.
     facts = getattr(mctx, "facts", None)
     recorded = {}
 
@@ -175,21 +195,9 @@ def _flake_pins_impl(mctx):
                 ))
             flake_dir(flake_file = flake.flake_file)
 
-            # without facts, packages are built from the flake.
-            pins = None
-            if facts != None:
-                hash, flake_pins = _pins(mctx, flake, facts)
-                recorded[hash] = flake_pins
-                pins_repo = "{}__{}__pins".format(
-                    flake.name,
-                    module.name or "root",
-                )
-                pins_file(
-                    name = pins_repo,
-                    content = json.encode(flake_pins),
-                )
-                pins = "@{}//:pins.json".format(pins_repo)
-            flakes[flake.name] = struct(tag = flake, pins = pins)
+            hash, flake_pins = _pins(mctx, flake, facts or {})
+            recorded[hash] = flake_pins
+            flakes[flake.name] = struct(tag = flake, pins = flake_pins)
 
         for package in module.tags.package:
             if package.flake not in flakes:
@@ -202,20 +210,23 @@ def _flake_pins_impl(mctx):
             repos[package.name] = True
 
             flake = flakes[package.flake]
+            flake_package_name = package.package or package.name
             flake_package(
                 name = package.name,
                 build_file_content = _build_file_content(package),
                 flake_file = flake.tag.flake_file,
                 nix_options = flake.tag.nix_options,
                 outputs = package.outputs,
-                package = package.package or package.name,
-                pins = flake.pins,
+                package = flake_package_name,
+                pins = json.encode(_package_pins(flake.pins, flake_package_name)),
             )
 
-    metadata = {"reproducible": True}
-    if facts != None:
-        metadata["facts"] = recorded
-    return mctx.extension_metadata(**metadata)
+    if facts == None:
+        # This is reproducible, but we say that it is not in order to record
+        # pins in `MODULE.bazel.lock`.
+        return mctx.extension_metadata(reproducible = False)
+
+    return mctx.extension_metadata(reproducible = True, facts = recorded)
 
 flake_pins = module_extension(
     implementation = _flake_pins_impl,

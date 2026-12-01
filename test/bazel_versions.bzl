@@ -11,65 +11,67 @@ visibility([
 #
 # `inject_repo` needs Bazel 7.4.0.
 #
-# `facts` is whether the version records facts, which needs Bazel 8.5.
+# `stale_pins_error` is the error of `--lockfile_mode=error` after the flake of
+# the example changes. Bazel 7 records the files of the extension instead of
+# facts.
 #
 # `--experimental_remote_repo_contents_cache` keeps reproducible repos, e.g.
 # registry modules, in the remote cache. Bazel 7 doesn't have the flag.
 BAZEL_VERSIONS = [
     {
-        "facts": False,
         "flags": [
             "--config=bazel7",
             # `multiple_outputs/` needs `inject_repo`
             "--deleted_packages=multiple_outputs",
-            "--lockfile_mode=off",
+            "--lockfile_mode=error",
         ],
         "inject_repo": False,
-        "lockfile": None,
+        "lockfile": "lockfiles/bazel710.MODULE.bazel.lock",
+        "stale_pins_error": "MODULE.bazel.lock is no longer up-to-date because: One or more files the extension",
         "startup_flags": [],
         "version": "7.1.0",
     },
     {
-        "facts": False,
         "flags": [
             "--config=bazel7",
-            "--lockfile_mode=off",
+            "--lockfile_mode=error",
         ],
         "inject_repo": True,
-        "lockfile": None,
+        "lockfile": "lockfiles/bazel740.MODULE.bazel.lock",
+        "stale_pins_error": "MODULE.bazel.lock is no longer up-to-date because: One or more files the extension",
         "startup_flags": [],
         "version": "7.4.0",
     },
     {
-        "facts": True,
         "flags": [
             "--config=bazel8",
             "--lockfile_mode=error",
         ],
         "inject_repo": True,
         "lockfile": "MODULE.bazel.lock",
+        "stale_pins_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@flake_pins+//:extensions.bzl%flake_pins' has changed its facts",
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "pinned",
     },
     {
-        "facts": True,
         "flags": [
             "--config=bazel8",
             "--lockfile_mode=error",
         ],
         "inject_repo": True,
         "lockfile": "lockfiles/bazel8x.MODULE.bazel.lock",
+        "stale_pins_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@flake_pins+//:extensions.bzl%flake_pins' has changed its facts",
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "8.x",
     },
     {
-        "facts": True,
         "flags": [
             "--config=bazel9",
             "--lockfile_mode=error",
         ],
         "inject_repo": True,
         "lockfile": "lockfiles/bazel9x.MODULE.bazel.lock",
+        "stale_pins_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@flake_pins+//:extensions.bzl%flake_pins' has changed its facts",
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "9.x",
     },
