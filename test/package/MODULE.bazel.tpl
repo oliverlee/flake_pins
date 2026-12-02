@@ -23,5 +23,6 @@ flake_pins.package(
     flake = "test",
     outputs = ["{OUTPUT}"],
     package = "{PACKAGE}",
+    targets = ["{FILE}"],
 )
-use_repo(flake_pins, "package")
+use_repo(flake_pins, "test")

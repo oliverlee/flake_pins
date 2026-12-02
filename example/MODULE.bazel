@@ -17,7 +17,7 @@ bazel_dep(
 
 flake_pins = use_extension("@flake_pins//:extensions.bzl", "flake_pins")
 flake_pins.flake(
-    name = "example",
+    name = "nixpkgs",
     flake_file = "//:flake/flake.nix",
 )
 flake_pins.package(
@@ -26,13 +26,13 @@ flake_pins.package(
         "cmp",
         "diff",
     ],
-    flake = "example",
+    flake = "nixpkgs",
     package = "diffutils",
 )
 flake_pins.package(
     name = "hello",
     binaries = ["hello"],
-    flake = "example",
+    flake = "nixpkgs",
 )
 flake_pins.package(
     name = "zlib",
@@ -47,13 +47,15 @@ cc_library(
     visibility = ["//visibility:public"],
 )
 """,
-    flake = "example",
+    flake = "nixpkgs",
     outputs = [
         "out",
         "dev",
     ],
+    repo_name = "zlib",
+    targets = ["zlib"],
 )
-use_repo(flake_pins, "diff", "hello", "zlib")
+use_repo(flake_pins, "nixpkgs", "zlib")
 
 # lets `build_file_content` of the packages load `rules_cc`
 inject_repo(flake_pins, "rules_cc")

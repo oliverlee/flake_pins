@@ -23,27 +23,33 @@ bazel_dep(name = "flake_pins", version = "...")
 
 flake_pins = use_extension("@flake_pins//:extensions.bzl", "flake_pins")
 flake_pins.flake(
-    name = "tools",
+    name = "nixpkgs",
     flake_file = "//nix:flake/flake.nix",
 )
 flake_pins.package(
     name = "hello",
     binaries = ["hello"],
-    flake = "tools",
+    flake = "nixpkgs",
 )
-use_repo(flake_pins, "hello")
+use_repo(flake_pins, "nixpkgs")
 ```
 
-`@hello` is a `native_binary` of `bin/hello` in the `hello` package of the
-flake.
+`@nixpkgs` is the hub repository of the flake, and `@nixpkgs//hello` is a
+`native_binary` of `bin/hello` in the `hello` package of the flake. Each package
+is a repository of its own, which is fetched only when one of its targets is
+used, and the hub repository aliases its targets with
+[`alias`](https://bazel.build/reference/be/general#alias). The name of a flake
+is the name of its hub repository, which must be unique across the modules that
+use the extension.
 
 nixpkgs splits most libraries into several outputs, e.g. headers in `dev` and
 shared libraries in `out`. Like `nix build`, the contents of `out` are at the
 root of the repository, and every other output is a directory named after it.
 
 For targets other than binaries, specify the `BUILD` file content of a package
-with `build_file_content`. To load rulesets in it, e.g. `rules_cc`, inject them
-into the extension with
+with `build_file_content`, and list the targets for the hub repository to alias
+in `targets`. To load rulesets in `build_file_content`, e.g. `rules_cc`, inject
+them into the extension with
 [`inject_repo`](https://bazel.build/rules/lib/globals/module#inject_repo). This
 can only be used in the root module.
 
@@ -61,18 +67,22 @@ cc_library(
     visibility = ["//visibility:public"],
 )
 """,
-    flake = "tools",
+    flake = "nixpkgs",
     outputs = [
         "out",
         "dev",
     ],
+    targets = ["zlib"],
 )
-use_repo(flake_pins, "zlib")
-
 inject_repo(flake_pins, "rules_cc")
 ```
 
-`@zlib` is the `cc_library`.
+`@nixpkgs//zlib` is the `cc_library`.
+
+`repo_name` names the repository of a package, e.g. `repo_name = "zlib"` for
+`use_repo(flake_pins, "zlib")`. The hub repository still aliases `targets`,
+which may then be empty. Like the name of a flake, `repo_name` must be unique
+across the modules that use the extension.
 
 The extension evaluates the flake for every system it lists and records the
 store paths in `MODULE.bazel.lock` as

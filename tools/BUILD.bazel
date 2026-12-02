@@ -22,7 +22,7 @@ command(
         "--tree-root",
         ".",
     ],
-    command = "@nixfmt-tree//:treefmt",
+    command = "@nixpkgs//nixfmt-tree:treefmt",
     run_from_workspace_root = True,
 )
 
@@ -32,7 +32,7 @@ command(
         "--tree-root",
         ".",
     ],
-    command = "@nixfmt-tree//:treefmt",
+    command = "@nixpkgs//nixfmt-tree:treefmt",
     run_from_workspace_root = True,
 )
 

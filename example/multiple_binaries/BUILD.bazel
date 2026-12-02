@@ -4,11 +4,11 @@ sh_test(
     name = "diff_test",
     srcs = ["diff_test.bash"],
     data = [
-        "@diff",
-        "@diff//:cmp",
+        "@nixpkgs//diff",
+        "@nixpkgs//diff:cmp",
     ],
     env = {
-        "CMP": "$(rootpath @diff//:cmp)",
-        "DIFF": "$(rootpath @diff)",
+        "CMP": "$(rootpath @nixpkgs//diff:cmp)",
+        "DIFF": "$(rootpath @nixpkgs//diff)",
     },
 )
