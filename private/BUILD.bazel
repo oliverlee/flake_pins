@@ -1,5 +1,0 @@
-exports_files([
-    "pins.nix",
-    "pins_test.bash",
-    "update.bash",
-])

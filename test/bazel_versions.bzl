@@ -32,7 +32,11 @@ BAZEL_VERSIONS = [
         "version": "7.4.0",
     },
     {
-        "flags": ["--config=bazel8"],
+        # fails if the facts in `MODULE.bazel.lock` are stale
+        "flags": [
+            "--config=bazel8",
+            "--lockfile_mode=error",
+        ],
         "inject_repo": True,
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "pinned",

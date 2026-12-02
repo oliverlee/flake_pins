@@ -18,6 +18,3 @@ common --check_direct_dependencies=off
 # skip detecting a C++ toolchain from Xcode on macOS
 common --repo_env=BAZEL_USE_CPP_ONLY_TOOLCHAIN=1
 common --repo_env=BAZEL_USE_XCODE_TOOLCHAIN=0
-
-# Generating the pins runs `nix`, which isn't on the default PATH of actions.
-common --action_env=PATH

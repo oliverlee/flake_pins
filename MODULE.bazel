@@ -37,7 +37,6 @@ flake_pins = use_extension(
 flake_pins.flake(
     name = "dev",
     flake_file = "//tools/nix:flake/flake.nix",
-    pins = "//tools/nix:pins.json",
 )
 flake_pins.package(
     name = "nixfmt-tree",

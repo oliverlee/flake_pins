@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 #
-# Runs `bazel test` on the tests in 'example/', including the `manual`
-# `pins_test`.
+# Runs `bazel test` on the tests in 'example/'.
 #
 # Arguments, e.g. from `--test_arg`, replace the target patterns.
 
 set -euo pipefail
 
 if (($# == 0)); then
-  set -- //... //:pins_test
+  set -- //...
 fi
 
 cd example

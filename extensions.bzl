@@ -2,15 +2,8 @@
 
 load("//private:flake_dir.bzl", "flake_dir")
 load("//private:flake_package.bzl", "flake_package")
-
-_NATIVE_BINARY = """
-native_binary(
-    name = "{binary}",
-    src = "bin/{binary}",
-    out = "{binary}",
-    visibility = ["//visibility:public"],
-)
-"""
+load("//private:nix.bzl", "nix")
+load("//private:pins_file.bzl", "pins_file")
 
 _flake = tag_class(
     attrs = {
@@ -26,11 +19,6 @@ _flake = tag_class(
         "nix_options": attr.string_list(
             doc = "Options to `nix build` for fetching and building the " +
                   "packages, e.g. `--option extra-substituters <url>`",
-        ),
-        "pins": attr.label(
-            doc = "Pins that the `flake_pins` macro generates, which " +
-                  "should be outside the directory of `flake_file`. Without " +
-                  "pins, every package is built from the flake.",
         ),
     },
     doc = "Declares a flake",
@@ -71,6 +59,79 @@ _package = tag_class(
     doc = "Declares a repository with a package of a flake",
 )
 
+_PINS_NIX = Label("//private:pins.nix")
+
+# Evaluating the pins evaluates the flake for every system it lists, which
+# fetches its inputs, e.g. nixpkgs.
+_EVAL_TIMEOUT_SECONDS = 30 * 60
+
+_EVAL_EXPR = """
+(import {pins_nix}).{function} {dir}
+"""
+
+def _eval(mctx, function, dir):
+    """Evaluates a function of `pins.nix` for a flake directory.
+
+    Args:
+      mctx: The module context.
+      function: `scan` or `pins`.
+      dir: Directory of the flake, a path without symlinks.
+
+    Returns:
+      The decoded JSON value of the function.
+    """
+    result = nix(
+        mctx,
+        [
+            "eval",
+            "--impure",
+            "--json",
+            "--expr",
+            _EVAL_EXPR.format(
+                dir = json.encode(str(dir)),
+                function = function,
+                pins_nix = json.encode(str(mctx.path(_PINS_NIX))),
+            ),
+        ],
+        timeout = _EVAL_TIMEOUT_SECONDS,
+    )
+    if result.return_code != 0:
+        fail("failed to evaluate {} of {}:\n{}".format(
+            function,
+            dir,
+            result.stderr,
+        ))
+    return json.decode(result.stdout)
+
+def _pins(mctx, flake, facts):
+    """Returns the pins of a flake from the facts, or generates them.
+
+    Args:
+      mctx: The module context.
+      flake: The `flake` tag.
+      facts: Facts of a previous evaluation of the extension.
+
+    Returns:
+      A tuple of the NAR hash of the flake and its pins.
+    """
+
+    # a `path:` flake can't use a path with a symlink in it, e.g. a module
+    # added with `local_path_override`
+    dir = mctx.path(flake.flake_file).realpath.dirname
+
+    scan = _eval(mctx, "scan", dir)
+
+    # watch files in the main module (falsey `repo_name`)
+    if not flake.flake_file.repo_name:
+        for scanned_dir in scan["dirs"]:
+            mctx.path(scanned_dir).readdir(watch = "yes")
+        for file in scan["files"]:
+            mctx.watch(file)
+
+    hash = scan["hash"]
+    pins = facts[hash] if hash in facts else _eval(mctx, "pins", dir)
+    return hash, pins
+
 def _build_file_content(package):
     if package.build_file_content:
         return package.build_file_content
@@ -85,44 +146,76 @@ def _build_file_content(package):
 
     return "\n".join(
         ['load("@bazel_skylib//rules:native_binary.bzl", "native_binary")'] +
-        [_NATIVE_BINARY.format(binary = b) for b in package.binaries],
+        [
+            """\
+native_binary(
+    name = "{binary}",
+    src = "bin/{binary}",
+    out = "{binary}",
+    visibility = ["//visibility:public"],
+)
+            """.format(binary = b)
+            for b in package.binaries
+        ],
     )
 
 def _flake_pins_impl(mctx):
+    # Bazel 8.5 records facts in `MODULE.bazel.lock`.
+    facts = getattr(mctx, "facts", None)
+    recorded = {}
+
     repos = {}
     for module in mctx.modules:
         flakes = {}
         for flake in module.tags.flake:
             if flake.name in flakes:
-                fail("module {} declares flake {} twice".format(
+                fail("module {} declares flake {} more than once".format(
                     module.name,
                     flake.name,
                 ))
             flake_dir(flake_file = flake.flake_file)
-            flakes[flake.name] = flake
+
+            # without facts, packages are built from the flake.
+            pins = None
+            if facts != None:
+                hash, flake_pins = _pins(mctx, flake, facts)
+                recorded[hash] = flake_pins
+                pins_repo = "{}__{}__pins".format(
+                    flake.name,
+                    module.name or "root",
+                )
+                pins_file(
+                    name = pins_repo,
+                    content = json.encode(flake_pins),
+                )
+                pins = "@{}//:pins.json".format(pins_repo)
+            flakes[flake.name] = struct(tag = flake, pins = pins)
 
         for package in module.tags.package:
             if package.flake not in flakes:
-                fail("module {} declares no flake {}".format(
+                fail("module {} does not declare flake {}".format(
                     module.name,
                     package.flake,
                 ))
             if package.name in repos:
-                fail("repository {} is declared twice".format(package.name))
+                fail("repository {} is declared more than once".format(package.name))
             repos[package.name] = True
 
             flake = flakes[package.flake]
             flake_package(
                 name = package.name,
                 build_file_content = _build_file_content(package),
-                flake_file = flake.flake_file,
-                nix_options = flake.nix_options,
+                flake_file = flake.tag.flake_file,
+                nix_options = flake.tag.nix_options,
                 outputs = package.outputs,
                 package = package.package or package.name,
                 pins = flake.pins,
             )
 
-    return mctx.extension_metadata(reproducible = True)
+    metadata = {"reproducible": True}
+    if facts != None:
+        metadata["facts"] = recorded
+    return mctx.extension_metadata(**metadata)
 
 flake_pins = module_extension(
     implementation = _flake_pins_impl,
