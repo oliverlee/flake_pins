@@ -4,7 +4,7 @@ local_path_override(
     path = "..",
 )
 
-flake_pins = use_extension("@flake_pins//:extensions.bzl", "flake_pins")
+flake_pins = use_extension("@flake_pins//extensions:flake_pins.bzl", "flake_pins")
 flake_pins.flake(
     name = "test",
     flake_file = "//:flake/flake.nix",

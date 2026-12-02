@@ -1,6 +1,6 @@
 {
   "lockFileVersion": 6,
-  "moduleFileHash": "c718888fe206ded2c4cce5c652c046b4a9efea1cce527011181a2749ae0386bc",
+  "moduleFileHash": "b6e68b74a157489c84a6b5e773b5fd28ca181a6c7267572390e27a61ed9fc1a6",
   "flags": {
     "cmdRegistries": [
       "https://bcr.bazel.build/"
@@ -14,7 +14,7 @@
   },
   "localOverrideHashes": {
     "bazel_tools": "1ae69322ac3823527337acf02016e8ee95813d8d356f47060255b8956fa642f0",
-    "flake_pins": "787ea7f83b7df3084118645337fb87fd6dca4eaa6e6ab8d72289dd261564198d"
+    "flake_pins": "f7b116bc050ba17c4bf34171d7e4ca1834f71a5492b8b983ea5e3a250d96196f"
   },
   "moduleDepGraph": {
     "<root>": {
@@ -26,7 +26,7 @@
       "toolchainsToRegister": [],
       "extensionUsages": [
         {
-          "extensionBzlFile": "@flake_pins//:extensions.bzl",
+          "extensionBzlFile": "@flake_pins//extensions:flake_pins.bzl",
           "extensionName": "flake_pins",
           "usingModule": "<root>",
           "location": {
@@ -112,6 +112,35 @@
           ],
           "hasDevUseExtension": false,
           "hasNonDevUseExtension": true
+        },
+        {
+          "extensionBzlFile": "@flake_pins//extensions:bazel_wrapper.bzl",
+          "extensionName": "bazel_wrapper",
+          "usingModule": "<root>",
+          "location": {
+            "file": "@@//:MODULE.bazel",
+            "line": 61,
+            "column": 30
+          },
+          "imports": {},
+          "devImports": [],
+          "tags": [
+            {
+              "tagName": "flake",
+              "attributeValues": {
+                "flake_file": "//tools:nix/flake.nix",
+                "shell_executable": "bash"
+              },
+              "devDependency": true,
+              "location": {
+                "file": "@@//:MODULE.bazel",
+                "line": 66,
+                "column": 20
+              }
+            }
+          ],
+          "hasDevUseExtension": true,
+          "hasNonDevUseExtension": false
         }
       ],
       "deps": {
@@ -130,6 +159,23 @@
       "executionPlatformsToRegister": [],
       "toolchainsToRegister": [],
       "extensionUsages": [
+        {
+          "extensionBzlFile": "@flake_pins//extensions:bazel_wrapper.bzl",
+          "extensionName": "bazel_wrapper",
+          "usingModule": "flake_pins@_",
+          "location": {
+            "file": "@@flake_pins~//:MODULE.bazel",
+            "line": 38,
+            "column": 30
+          },
+          "imports": {
+            "flake_pins_bazel_wrapper": "flake_pins_bazel_wrapper"
+          },
+          "devImports": [],
+          "tags": [],
+          "hasDevUseExtension": false,
+          "hasNonDevUseExtension": true
+        },
         {
           "extensionBzlFile": "//:MODULE.bazel",
           "extensionName": "_repo_rules",
@@ -1397,9 +1443,47 @@
         "recordedRepoMappingEntries": []
       }
     },
-    "@@flake_pins~//:extensions.bzl%flake_pins": {
+    "@@flake_pins~//extensions:bazel_wrapper.bzl%bazel_wrapper": {
       "general": {
-        "bzlTransitiveDigest": "ZPcN9OLLlnmeAjrhrMVJ+i/n0CwXqjtT7pNLASChsSk=",
+        "bzlTransitiveDigest": "n3C0L2CL2e1/uZyX8WBlMLhLa9D7vxKrr+BYq+Qq7tI=",
+        "recordedFileInputs": {
+          "@@//tools/nix/flake.nix": "c7f914a09f57413b45a55a285e76a1f6e1951ebb0a187939151ede67c9eae100",
+          "@@flake_pins~//private/pins.nix": "ec7de7a0e19cfba44f95b30e99150ddfbddf3d4112c082845b8c7aca38fd6a66",
+          "@@//tools/nix/flake.lock": "9f1e6b57b5d023c108c9ffca8befcb3c7397f170e3830c188ff6a0666cef1e40"
+        },
+        "recordedDirentsInputs": {
+          "@@//tools/nix": "fb5ca758599720721ab375a53cc6ded0936b9e11d6fbdcadae7331cf2ac86c73"
+        },
+        "envVariables": {},
+        "generatedRepoSpecs": {
+          "flake_pins_bazel_wrapper": {
+            "bzlFile": "@@flake_pins~//private:bazel_wrapper_repo.bzl",
+            "ruleClassName": "bazel_wrapper_repo",
+            "attributes": {
+              "flake_dir": "tools/nix",
+              "nix_config": {},
+              "package": "default",
+              "pins": "{\"hash\":\"sha256-Ga3S7NICxYXojQkDcDDe7vyCFcfvEQ3tzU0PAloIrb8=\",\"paths\":{\"aarch64-darwin\":{\"bash\":{\"dev\":\"/nix/store/90h1vvbvnixj07vwg789gpmr5l5pg47k-bash-interactive-5.3p9-dev\",\"doc\":\"/nix/store/9fxmamv3m2zw06lqc2xdyv561djwagqf-bash-interactive-5.3p9-doc\",\"info\":\"/nix/store/c3cmnyaq4vw378m3admrpqhwp6ygbbjj-bash-interactive-5.3p9-info\",\"man\":\"/nix/store/0p28znb8d7c4a9nicivsl33dsjqgg4jd-bash-interactive-5.3p9-man\",\"out\":\"/nix/store/spz5lsild4lzvgzl83va7zx03kmwqkf4-bash-interactive-5.3p9\"},\"default\":{\"out\":\"/nix/store/3phf581j9rqlkws87828g4xzji48ir3b-bazel-env\"}},\"aarch64-linux\":{\"bash\":{\"debug\":\"/nix/store/hmhjs91ivcmr114wz3ccpx9w9hidzdrw-bash-interactive-5.3p9-debug\",\"dev\":\"/nix/store/l5p1f986y2jw9pb7p4avzxi3asf0ybc5-bash-interactive-5.3p9-dev\",\"doc\":\"/nix/store/bg0rjy21vvcjjasigsb13swg269sw80z-bash-interactive-5.3p9-doc\",\"info\":\"/nix/store/7mcxdiipyjix35w0la364bc7hxh05dim-bash-interactive-5.3p9-info\",\"man\":\"/nix/store/w1yp9j09hxjn14jrm0ig58h08zr9b512-bash-interactive-5.3p9-man\",\"out\":\"/nix/store/rz4f9yygpc0f366mqdmv1vysrnv15nnj-bash-interactive-5.3p9\"},\"default\":{\"out\":\"/nix/store/hsfd4gk62nznkhdl77chw8xbyhcal27j-bazel-env\"}},\"x86_64-linux\":{\"bash\":{\"debug\":\"/nix/store/v7x6dhdl06h8hf272nnhgmi1dkqks42x-bash-interactive-5.3p9-debug\",\"dev\":\"/nix/store/dn24vj34pasdabj8cgki2nz74mvipbvp-bash-interactive-5.3p9-dev\",\"doc\":\"/nix/store/gjxvyrw1j9ndvdakfz8bywpfwvcxlasi-bash-interactive-5.3p9-doc\",\"info\":\"/nix/store/4n8zxbq6876qvgj711d73b8ghf26cx2z-bash-interactive-5.3p9-info\",\"man\":\"/nix/store/27a5b3hv4wasmz2j287prm5cq6xik98m-bash-interactive-5.3p9-man\",\"out\":\"/nix/store/9g53s4a9kv7k5xbfjhyaxjymgw62di6r-bash-interactive-5.3p9\"},\"default\":{\"out\":\"/nix/store/bjgdf0j9wmk5mpqgp17wxnl4pbrasx3b-bazel-env\"}}}}",
+              "shell_package": "bash"
+            }
+          }
+        },
+        "moduleExtensionMetadata": {
+          "useAllRepos": "NO",
+          "reproducible": false
+        },
+        "recordedRepoMappingEntries": [
+          [
+            "flake_pins~",
+            "bazel_skylib",
+            "bazel_skylib~"
+          ]
+        ]
+      }
+    },
+    "@@flake_pins~//extensions:flake_pins.bzl%flake_pins": {
+      "general": {
+        "bzlTransitiveDigest": "RQXh7bKCzb3+AZq7+tQOQMBlpYNbHBUatyItnLupfoA=",
         "recordedFileInputs": {
           "@@flake_pins~//private/pins.nix": "ec7de7a0e19cfba44f95b30e99150ddfbddf3d4112c082845b8c7aca38fd6a66",
           "@@//flake/packages.nix": "a5e703f6d918e5f1aaf1aa070d8c48792c7c3aac92995b1091d0422d590f6dff",

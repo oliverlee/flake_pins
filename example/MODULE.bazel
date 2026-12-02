@@ -15,7 +15,7 @@ bazel_dep(
     version = "0.2.0",
 )
 
-flake_pins = use_extension("@flake_pins//:extensions.bzl", "flake_pins")
+flake_pins = use_extension("@flake_pins//extensions:flake_pins.bzl", "flake_pins")
 flake_pins.flake(
     name = "nixpkgs",
     flake_file = "//:flake/flake.nix",
@@ -56,6 +56,17 @@ cc_library(
     targets = ["zlib"],
 )
 use_repo(flake_pins, "nixpkgs", "zlib")
+
+# generates `tools/bazel`
+bazel_wrapper = use_extension(
+    "@flake_pins//extensions:bazel_wrapper.bzl",
+    "bazel_wrapper",
+    dev_dependency = True,
+)
+bazel_wrapper.flake(
+    flake_file = "//tools:nix/flake.nix",
+    shell_executable = "bash",
+)
 
 # lets `build_file_content` of the packages load `rules_cc`
 inject_repo(flake_pins, "rules_cc")

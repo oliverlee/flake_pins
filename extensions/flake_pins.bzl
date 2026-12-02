@@ -3,7 +3,7 @@
 load("//private:flake_dir.bzl", "flake_dir")
 load("//private:flake_package.bzl", "flake_package")
 load("//private:hub.bzl", "hub")
-load("//private:nix.bzl", "nix")
+load("//private:pins.bzl", "extension_metadata", "flake_pins_of")
 
 _flake = tag_class(
     attrs = {
@@ -73,79 +73,6 @@ _package = tag_class(
         "repository of the flake, e.g. `@<flake>//<name>`"
     ),
 )
-
-_PINS_NIX = Label("//private:pins.nix")
-
-# Evaluating the pins evaluates the flake for every system it lists, which
-# fetches its inputs, e.g. nixpkgs.
-_EVAL_TIMEOUT_SECONDS = 30 * 60
-
-_EVAL_EXPR = """
-(import {pins_nix}).{function} {dir}
-"""
-
-def _eval(mctx, function, dir):
-    """Evaluates a function of `pins.nix` for a flake directory.
-
-    Args:
-      mctx: The module context.
-      function: `scan` or `pins`.
-      dir: Directory of the flake, a path without symlinks.
-
-    Returns:
-      The decoded JSON value of the function.
-    """
-    result = nix(
-        mctx,
-        [
-            "eval",
-            "--impure",
-            "--json",
-            "--expr",
-            _EVAL_EXPR.format(
-                dir = json.encode(str(dir)),
-                function = function,
-                pins_nix = json.encode(str(mctx.path(_PINS_NIX))),
-            ),
-        ],
-        timeout = _EVAL_TIMEOUT_SECONDS,
-    )
-    if result.return_code != 0:
-        fail("failed to evaluate {} of {}:\n{}".format(
-            function,
-            dir,
-            result.stderr,
-        ))
-    return json.decode(result.stdout)
-
-def _pins(mctx, flake, facts):
-    """Returns the pins of a flake from the facts, or generates them.
-
-    Args:
-      mctx: The module context.
-      flake: The `flake` tag.
-      facts: Facts of a previous evaluation of the extension.
-
-    Returns:
-      A tuple of the NAR hash of the flake and its pins.
-    """
-
-    # a `path:` flake can't use a path with a symlink in it, e.g. a module
-    # added with `local_path_override`
-    dir = mctx.path(flake.flake_file).realpath.dirname
-
-    scan = _eval(mctx, "scan", dir)
-
-    # watch files in the main module (falsey `repo_name`)
-    if not flake.flake_file.repo_name:
-        for scanned_dir in scan["dirs"]:
-            mctx.path(scanned_dir).readdir(watch = "yes")
-        for file in scan["files"]:
-            mctx.watch(file)
-
-    hash = scan["hash"]
-    pins = facts[hash] if hash in facts else _eval(mctx, "pins", dir)
-    return hash, pins
 
 def _package_pins(pins, package):
     """Returns the pins of a flake, with only the store paths of one package.
@@ -245,9 +172,6 @@ def _claim(repos, *, module, name):
     repos[name] = module.name
 
 def _flake_pins_impl(mctx):
-    # Bazel 8.5 records facts in `MODULE.bazel.lock`. Earlier versions record
-    # pins in the extension-generated repositories by marking the extension as
-    # *not* reproducible.
     facts = getattr(mctx, "facts", None)
     recorded = {}
 
@@ -263,7 +187,11 @@ def _flake_pins_impl(mctx):
             _claim(repos, module = module, name = flake.name)
             flake_dir(flake_file = flake.flake_file)
 
-            hash, flake_pins = _pins(mctx, flake, facts or {})
+            hash, flake_pins = flake_pins_of(
+                mctx,
+                flake_file = flake.flake_file,
+                facts = facts or {},
+            )
             recorded[hash] = flake_pins
             flakes[flake.name] = struct(
                 pins = flake_pins,
@@ -310,12 +238,7 @@ def _flake_pins_impl(mctx):
                 targets = flake.targets,
             )
 
-    if facts == None:
-        # This is reproducible, but we say that it is not in order to record
-        # pins in `MODULE.bazel.lock`.
-        return mctx.extension_metadata(reproducible = False)
-
-    return mctx.extension_metadata(reproducible = True, facts = recorded)
+    return extension_metadata(mctx, facts = facts, recorded = recorded)
 
 flake_pins = module_extension(
     implementation = _flake_pins_impl,

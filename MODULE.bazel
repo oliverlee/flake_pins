@@ -34,8 +34,12 @@ bazel_dep(
     dev_dependency = True,
 )
 
+# `bazel_wrapper.bzl` refers to the generated `tools/bazel` of the root module.
+bazel_wrapper = use_extension("//extensions:bazel_wrapper.bzl", "bazel_wrapper")
+use_repo(bazel_wrapper, "flake_pins_bazel_wrapper")
+
 flake_pins = use_extension(
-    "//:extensions.bzl",
+    "//extensions:flake_pins.bzl",
     "flake_pins",
     dev_dependency = True,
 )
