@@ -39,10 +39,8 @@ def _pinned_paths(rctx, flake_dir):
       A struct with a dict from output to pinned `store_paths`, and the
       `reason` it's empty, or `None`.
     """
-    if not rctx.attr.pins:
-        return struct(store_paths = {}, reason = "no pins")
-
-    rctx.watch(rctx.attr.pins)
+    pins = rctx.path("flake_pins/pins.json")
+    rctx.file(pins, rctx.attr.pins, executable = False)
     rctx.watch(_PINS_NIX)
     result = nix(rctx, [
         "eval",
@@ -52,7 +50,7 @@ def _pinned_paths(rctx, flake_dir):
         _PINNED_PATHS_EXPR.format(
             dir = json.encode(str(flake_dir)),
             package = json.encode(rctx.attr.package),
-            pins = json.encode(str(rctx.path(rctx.attr.pins))),
+            pins = json.encode(str(pins)),
             pins_nix = json.encode(str(rctx.path(_PINS_NIX))),
         ),
     ])
@@ -190,9 +188,10 @@ flake_package = repository_rule(
             mandatory = True,
             doc = "Name of the package in the `packages` output of the flake",
         ),
-        "pins": attr.label(
-            doc = "Pins of the flake. Without pins, the package is built from " +
-                  "the flake.",
+        "pins": attr.string(
+            mandatory = True,
+            doc = "JSON of the NAR hash of the flake directory and the store " +
+                  "paths of the package for each system",
         ),
     },
     doc = (
