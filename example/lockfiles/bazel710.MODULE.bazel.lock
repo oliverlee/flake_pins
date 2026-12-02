@@ -1396,7 +1396,7 @@
     },
     "@@flake_pins~//:extensions.bzl%flake_pins": {
       "general": {
-        "bzlTransitiveDigest": "LTay66UeR2Mas1vrn0O4aJdWIXnI8iDeGQcsLXNsa7Y=",
+        "bzlTransitiveDigest": "LPZzLzsZT0he43YZxhlP+fRkejj0hPZW2dVaCjgqZ3o=",
         "recordedFileInputs": {
           "@@flake_pins~//private/pins.nix": "ec7de7a0e19cfba44f95b30e99150ddfbddf3d4112c082845b8c7aca38fd6a66",
           "@@//flake/packages.nix": "a5e703f6d918e5f1aaf1aa070d8c48792c7c3aac92995b1091d0422d590f6dff",

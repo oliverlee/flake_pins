@@ -97,3 +97,6 @@ store paths with the repositories that the extension generates.
 - With `--repo_env=FLAKE_PINS_VERBOSE=1`, each repository prints whether it
   fetches or builds each output, e.g. the binary cache that Nix copies a store
   path from, or why the store path can't be fetched.
+- With `--repo_env=FLAKE_PINS_REQUIRE_CACHE_FETCH=1`, a repository fails
+  instead of building an output from the flake, e.g. to require in CI that
+  every output is fetched from a binary cache.

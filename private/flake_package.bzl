@@ -14,6 +14,10 @@ _PINS_NIX = Label("//private:pins.nix")
 # built, e.g. the binary cache that Nix copies a store path from.
 _VERBOSE = "FLAKE_PINS_VERBOSE"
 
+# `--repo_env=FLAKE_PINS_REQUIRE_CACHE_FETCH=1` fails instead of building an
+# output from the flake, e.g. to require in CI that every output is fetched.
+_REQUIRE_CACHE_FETCH = "FLAKE_PINS_REQUIRE_CACHE_FETCH"
+
 # `nix build --out-link <prefix>` links `out` at `<prefix>` and every other
 # output at `<prefix>-<output>`.
 _OUT_LINK_PREFIX = "flake_pins/out-link"
@@ -147,6 +151,11 @@ def _flake_package_impl(rctx):
             ))
 
         if reason:
+            if rctx.getenv(_REQUIRE_CACHE_FETCH):
+                fail("unable to find a pinned store path of {} in a binary cache: {}".format(
+                    installable,
+                    reason,
+                ))
             _build(
                 rctx,
                 flake_dir = flake_dir,
