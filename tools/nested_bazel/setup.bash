@@ -16,6 +16,7 @@ if [[ -n "${RUNFILES_DIR:-}" ]]; then
   archive="$RUNFILES_DIR/$ARCHIVE"
   runner="$RUNFILES_DIR/$RUNNER"
 else
+  export EXECUTION_ROOT="$PWD"
   archive="$PWD/$ARCHIVE"
   runner="$PWD/$RUNNER"
   export BIT_BAZEL_BINARY="$PWD/$BIT_BAZEL_BINARY"

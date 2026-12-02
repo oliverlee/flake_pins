@@ -1,0 +1,115 @@
+load("@bazel_binaries//:defs.bzl", "bazel_binaries")
+load("@bazel_lib//lib:testing.bzl", "assert_contains")
+load("@bazel_skylib//rules:expand_template.bzl", "expand_template")
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("//test:bazel_versions.bzl", "BAZEL_VERSIONS")
+load("//tools/nested_bazel:nested_bazel_action.bzl", "nested_bazel_action")
+
+_PACKAGE_TESTS = [
+    {
+        "expect": "fetch",
+        "file": "data",
+        "name": "fetch_cached",
+        "needs_facts": True,
+        "output": "data",
+        "package": "cached",
+    },
+    {
+        "expect": "build",
+        "file": "data",
+        "name": "build_uncached",
+        "needs_facts": False,
+        "output": "data",
+        "package": "build-test",
+    },
+    {
+        "expect": "build",
+        "file": "data",
+        "name": "build_uncached_with_facts",
+        "needs_facts": True,
+        "output": "data",
+        "package": "build-test",
+    },
+]
+
+[
+    (
+        expand_template(
+            name = test_name + "_module",
+            out = module_file,
+            substitutions = {
+                "{FILE}": test["file"],
+                "{OUTPUT}": test["output"],
+                "{PACKAGE}": test["package"],
+            },
+            template = "MODULE.bazel.tpl",
+        ),
+        nested_bazel_action(
+            name = test_name + "_log",
+            out = test_name + ".log",
+            bazel_binary = bazel_binaries.label(
+                bazel_binaries.versions.current if bazel["version"] == "pinned" else bazel["version"],
+            ),
+            data = [
+                ".bazelrc",
+                "flake/flake.nix",
+                module_file,
+            ],
+            env = {
+                "EXPECT": test["expect"],
+                "FILE": test["file"],
+                "FLAKE": "$(execpath flake/flake.nix)",
+                "MODULE": "$(execpath {})".format(module_file),
+                "NEEDS_FACTS": "1" if test["needs_facts"] else "",
+                "OUTPUT": test["output"],
+                "PACKAGE": test["package"],
+                "TEST": test_name,
+                "WORKSPACE_BAZELRC": "$(execpath .bazelrc)",
+            },
+            runner = "package.bash",
+            tags = ["manual"],
+        ),
+        assert_contains(
+            name = test_name,
+            actual = test_name + "_log",
+            expected = {
+                "build": "built {package}^{output} from the flake",
+                "fetch": "from 'https://oliverlee.cachix.org'",
+            }[test["expect"]].format(
+                output = test["output"],
+                package = test["package"],
+            ),
+        ),
+    )
+    for bazel in BAZEL_VERSIONS
+    for test in _PACKAGE_TESTS
+    if not test["needs_facts"] or bazel["facts"]
+    for test_name in ["{}_{}".format(
+        test["name"],
+        bazel["version"],
+    )]
+    for module_file in ["MODULE.bazel." + test_name]
+]
+
+_CACHED_PACKAGE_TESTS = [
+    "{}_{}".format(
+        test["name"],
+        bazel["version"],
+    )
+    for bazel in BAZEL_VERSIONS
+    for test in _PACKAGE_TESTS
+    if test["expect"] == "fetch" and bazel["facts"]
+]
+
+[
+    sh_binary(
+        name = test_name + "_cached_package",
+        srcs = ["cached_package.bash"],
+        args = [
+            "$(rootpath flake/flake.nix)",
+            test_name,
+        ],
+        data = ["flake/flake.nix"],
+    )
+    for test_name in _CACHED_PACKAGE_TESTS
+]

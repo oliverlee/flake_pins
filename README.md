@@ -94,3 +94,6 @@ every package from the flake.
   `BUILD.bazel` file, is part of the flake and changes the hash.
 - Every package must evaluate for every system the flake lists.
 - `nix` must be on the `PATH`, with the `nix-command` and `flakes` features.
+- With `--repo_env=FLAKE_PINS_VERBOSE=1`, each repository prints whether it
+  fetches or builds each output, e.g. the binary cache that Nix copies a store
+  path from, or why the store path can't be fetched.

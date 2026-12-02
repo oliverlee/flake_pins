@@ -44,11 +44,26 @@ flake_pins.flake(
     flake_file = "//tools/nix:flake/flake.nix",
 )
 flake_pins.package(
+    name = "cachix",
+    build_file_content = """\
+load("@bazel_skylib//rules:native_binary.bzl", "native_binary")
+
+native_binary(
+    name = "cachix",
+    src = "bin/bin/cachix",
+    out = "cachix",
+    visibility = ["//visibility:public"],
+)
+""",
+    flake = "dev",
+    outputs = ["bin"],
+)
+flake_pins.package(
     name = "nixfmt-tree",
     binaries = ["treefmt"],
     flake = "dev",
 )
-use_repo(flake_pins, "nixfmt-tree")
+use_repo(flake_pins, "cachix", "nixfmt-tree")
 
 bazel_binaries = use_extension(
     "@rules_bazel_integration_test//:extensions.bzl",

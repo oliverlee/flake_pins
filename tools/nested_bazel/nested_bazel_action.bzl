@@ -14,7 +14,7 @@ def _nested_bazel_action_impl(ctx):
     out = ctx.actions.declare_file(ctx.attr.out)
     ctx.actions.run(
         executable = ctx.executable._setup,
-        inputs = [ctx.file._archive],
+        inputs = [ctx.file._archive] + ctx.files.data,
         tools = [
             ctx.attr.bazel_binary[DefaultInfo].files_to_run,
             ctx.executable.runner,
@@ -22,7 +22,10 @@ def _nested_bazel_action_impl(ctx):
         outputs = [out],
         # Without 'RUNFILES_DIR', `setup.bash` resolves the paths from the
         # execution root.
-        env = ENV | ctx.attr.env | {
+        env = ENV | {
+            name: ctx.expand_location(value, ctx.attr.data)
+            for name, value in ctx.attr.env.items()
+        } | {
             "ARCHIVE": ctx.file._archive.path,
             "BAZEL_OUTPUT_BASE": OUTPUT_BASE,
             "BAZEL_WORKSPACE_ROOT": WORKSPACE_ROOT,
@@ -54,8 +57,13 @@ nested_bazel_action = rule(
             cfg = "exec",
             doc = "the nested Bazel, from `bazel_binaries.label`",
         ),
+        "data": attr.label_list(
+            allow_files = True,
+            doc = "files that `runner` reads, relative to '$EXECUTION_ROOT'",
+        ),
         "env": attr.string_dict(
-            doc = "additional environment variables of `runner`",
+            doc = "additional environment variables of `runner`, with " +
+                  "`$(execpath)` of `data` expanded",
         ),
         "out": attr.string(
             mandatory = True,
