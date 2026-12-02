@@ -22,7 +22,7 @@ jobs:
         buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
     - id: query
       run: |
-        echo "tests=$(bazelisk query 'tests(//test/...)' | jq -R -s -c 'split("\n")[:-1]')" >> "$GITHUB_OUTPUT"
+        echo "tests=$(bazelisk query 'tests(//test/...) except attr(tags, manual, //test/...)' | jq -R -s -c 'split("\n")[:-1]')" >> "$GITHUB_OUTPUT"
 
   integration-tests:
     needs: integration-test-targets

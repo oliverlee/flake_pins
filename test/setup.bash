@@ -8,7 +8,7 @@
 set -euo pipefail
 
 # one directory per test, which may run at the same time
-dir="$BAZEL_OUTPUT_BASE/integration_test/${TEST_TARGET##*:}"
+dir="$BAZEL_OUTPUT_BASE/inner_bazel/$NAME"
 
 rm -rf "$dir/src"
 mkdir -p "$dir/src"
@@ -33,7 +33,7 @@ fi
 # the repository cache, to '$TEST_TMPDIR', which Bazel clears between runs. The
 # Bazel wrapper in '$BIT_BAZEL_BINARY' reads 'BIT_STARTUP_OPTIONS'.
 export BIT_STARTUP_OPTIONS="\
-  --output_user_root=$BAZEL_OUTPUT_BASE/integration_test/output_user_root \
+  --output_user_root=$BAZEL_OUTPUT_BASE/inner_bazel/output_user_root \
   --output_base=$dir/output_base \
   ${BAZEL_STARTUP_OPTS:-}"
 

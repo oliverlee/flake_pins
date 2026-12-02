@@ -19,8 +19,38 @@ sh_binary(
             "BAZEL_STARTUP_OPTS": " ".join(bazel["startup_flags"]),
             "BAZEL_TEST_OPTS": " ".join(bazel["flags"]),
             "INJECT_REPO": "1" if bazel["inject_repo"] else "",
+            "LOCKFILE": bazel["lockfile"] or "",
         },
         runner = "example.bash",
     )
     for bazel in BAZEL_VERSIONS
 ]
+
+_LOCKFILES = [bazel for bazel in BAZEL_VERSIONS if bazel["lockfile"]]
+
+# reuse integration test setup to run with different versions of Bazel
+[
+    bazel_integration_test(
+        name = "update_lockfile_" + bazel["version"],
+        bazel_binary = bazel_binaries.label(
+            bazel_binaries.versions.current if bazel["version"] == "pinned" else bazel["version"],
+        ),
+        env = {
+            "BAZEL_OPTS": " ".join(bazel["flags"]),
+            "BAZEL_STARTUP_OPTS": " ".join(bazel["startup_flags"]),
+            "LOCKFILE": bazel["lockfile"],
+        },
+        runner = "update_lockfile.bash",
+        tags = ["manual"],
+    )
+    for bazel in _LOCKFILES
+]
+
+sh_binary(
+    name = "update_lockfiles",
+    srcs = ["update_lockfiles.bash"],
+    args = [
+        "//test:update_lockfile_" + bazel["version"]
+        for bazel in _LOCKFILES
+    ],
+)

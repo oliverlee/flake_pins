@@ -19,6 +19,7 @@ BAZEL_VERSIONS = [
             "--lockfile_mode=off",
         ],
         "inject_repo": False,
+        "lockfile": None,
         "startup_flags": [],
         "version": "7.1.0",
     },
@@ -28,34 +29,37 @@ BAZEL_VERSIONS = [
             "--lockfile_mode=off",
         ],
         "inject_repo": True,
+        "lockfile": None,
         "startup_flags": [],
         "version": "7.4.0",
     },
     {
-        # fails if the facts in `MODULE.bazel.lock` are stale
         "flags": [
             "--config=bazel8",
             "--lockfile_mode=error",
         ],
         "inject_repo": True,
+        "lockfile": "MODULE.bazel.lock",
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "pinned",
     },
     {
         "flags": [
             "--config=bazel8",
-            "--lockfile_mode=off",
+            "--lockfile_mode=error",
         ],
         "inject_repo": True,
+        "lockfile": "lockfiles/bazel8x.MODULE.bazel.lock",
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "8.x",
     },
     {
         "flags": [
             "--config=bazel9",
-            "--lockfile_mode=off",
+            "--lockfile_mode=error",
         ],
         "inject_repo": True,
+        "lockfile": "lockfiles/bazel9x.MODULE.bazel.lock",
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "9.x",
     },
