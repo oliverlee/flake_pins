@@ -1,0 +1,43 @@
+load("@bazel_binaries//:defs.bzl", "bazel_binaries")
+load("@rules_multirun//:defs.bzl", "multirun")
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("//test:bazel_versions.bzl", "BAZEL_VERSIONS")
+load("//tools/nested_bazel:nested_bazel_action.bzl", "nested_bazel_action")
+
+_LOCKFILES = [bazel for bazel in BAZEL_VERSIONS if bazel["lockfile"]]
+
+[
+    (
+        nested_bazel_action(
+            name = lockfile,
+            out = lockfile + ".MODULE.bazel.lock",
+            bazel_binary = bazel_binaries.label(
+                bazel_binaries.versions.current if bazel["version"] == "pinned" else bazel["version"],
+            ),
+            env = {
+                "BAZEL_OPTS": " ".join(bazel["flags"]),
+                "BAZEL_STARTUP_OPTS": " ".join(bazel["startup_flags"]),
+                "LOCKFILE": bazel["lockfile"],
+            },
+            runner = "lockfile.bash",
+            tags = ["manual"],
+        ),
+        sh_binary(
+            name = "update_" + bazel["version"],
+            srcs = ["update.bash"],
+            args = [
+                "$(rootpath :{})".format(lockfile),
+                "example/" + bazel["lockfile"],
+            ],
+            data = [lockfile],
+        ),
+    )
+    for bazel in _LOCKFILES
+    for lockfile in ["lockfile_" + bazel["version"]]
+]
+
+multirun(
+    name = "update_all",
+    commands = [":update_" + bazel["version"] for bazel in _LOCKFILES],
+    print_command = False,
+)

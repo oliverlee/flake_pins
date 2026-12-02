@@ -2,7 +2,10 @@
 Versions of Bazel for the integration tests.
 """
 
-visibility(["//test/..."])
+visibility([
+    "//test/...",
+    "//tools/lockfile/...",
+])
 
 # the versions of Bazel and their flags, starting with the minimum version
 #
