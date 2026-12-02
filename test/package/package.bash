@@ -2,8 +2,9 @@
 #
 # Builds '$OUTPUT' of '$PACKAGE' of the flake in 'test/package/flake/' for the
 # test named '$TEST', and writes the log, with whether `flake_package` fetches
-# or builds it, to '$OUT'. If '$NEEDS_LOCKFILE' is set, `bazel mod deps`
-# records the pins in the lockfile first.
+# or builds it, to '$OUT'. If '$REQUIRE_CACHE_FETCH' is set, the build fails
+# instead of building the package. If '$NEEDS_LOCKFILE' is set,
+# `bazel mod deps` records the pins in the lockfile first.
 
 set -euo pipefail
 
@@ -53,5 +54,6 @@ fi
 "$BIT_BAZEL_BINARY" build \
   --lockfile_mode="$lockfile_mode" \
   --repo_env=FLAKE_PINS_VERBOSE=1 \
+  --repo_env=FLAKE_PINS_REQUIRE_CACHE_FETCH="${REQUIRE_CACHE_FETCH:-}" \
   "@package//:$FILE" \
-  2>&1 | tee "$OUT"
+  2>&1 | tee "$OUT" || [[ -n "${REQUIRE_CACHE_FETCH:-}" ]]

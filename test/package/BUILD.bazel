@@ -30,6 +30,14 @@ _PACKAGE_TESTS = [
         "output": "data",
         "package": "build-test",
     },
+    {
+        "expect": "fail",
+        "file": "data",
+        "name": "require_cache_fetch_uncached",
+        "needs_lockfile": False,
+        "output": "data",
+        "package": "build-test",
+    },
 ]
 
 [
@@ -63,6 +71,7 @@ _PACKAGE_TESTS = [
                 "NEEDS_LOCKFILE": "1" if test["needs_lockfile"] else "",
                 "OUTPUT": test["output"],
                 "PACKAGE": test["package"],
+                "REQUIRE_CACHE_FETCH": "1" if test["expect"] == "fail" else "",
                 "TEST": test_name,
                 "WORKSPACE_BAZELRC": "$(execpath .bazelrc)",
             },
@@ -74,6 +83,7 @@ _PACKAGE_TESTS = [
             actual = test_name + "_log",
             expected = {
                 "build": "built {package}^{output} from the flake",
+                "fail": "unable to find a pinned store path of {package}^{output}",
                 "fetch": "from 'https://oliverlee.cachix.org'",
             }[test["expect"]].format(
                 output = test["output"],

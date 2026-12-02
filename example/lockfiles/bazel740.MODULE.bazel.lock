@@ -110,7 +110,7 @@
     },
     "@@flake_pins~//:extensions.bzl%flake_pins": {
       "general": {
-        "bzlTransitiveDigest": "LTay66UeR2Mas1vrn0O4aJdWIXnI8iDeGQcsLXNsa7Y=",
+        "bzlTransitiveDigest": "LPZzLzsZT0he43YZxhlP+fRkejj0hPZW2dVaCjgqZ3o=",
         "usagesDigest": "CkSG/IdZb0UT48IorfBCWVXSubtX8bkkZXx25bWPUnc=",
         "recordedFileInputs": {
           "@@flake_pins~//private/pins.nix": "ec7de7a0e19cfba44f95b30e99150ddfbddf3d4112c082845b8c7aca38fd6a66",
