@@ -1,6 +1,6 @@
 """Repository rule that fetches or builds the outputs of a package of a flake."""
 
-load(":nix.bzl", "last_line", "nix")
+load(":nix.bzl", "last_line", "nix", "nix_config_options")
 
 visibility("//...")
 
@@ -76,7 +76,7 @@ def _fetch(rctx, *, store_path, out_link, verbose):
     """
     fetched = nix(
         rctx,
-        ["build", "--out-link", out_link, store_path] + rctx.attr.nix_options,
+        ["build", "--out-link", out_link, store_path] + nix_config_options(rctx.attr.nix_config),
     )
     if fetched.return_code != 0:
         return last_line(fetched.stderr)
@@ -102,7 +102,7 @@ def _build(rctx, *, flake_dir, installable, reason, verbose):
             "--out-link",
             _OUT_LINK_PREFIX,
             "path:{}#{}".format(flake_dir, installable),
-        ] + rctx.attr.nix_options,
+        ] + nix_config_options(rctx.attr.nix_config),
         timeout = _BUILD_TIMEOUT_SECONDS,
     )
     if built.return_code != 0:
@@ -184,8 +184,8 @@ flake_package = repository_rule(
             mandatory = True,
             doc = "`flake.nix` of the flake",
         ),
-        "nix_options": attr.string_list(
-            doc = "Options to `nix build`, e.g. `--option` settings",
+        "nix_config": attr.string_dict(
+            doc = "Nix settings for `nix build`",
         ),
         "outputs": attr.string_list(
             mandatory = True,
