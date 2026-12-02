@@ -24,6 +24,11 @@ bazel_dep(
     dev_dependency = True,
 )
 bazel_dep(
+    name = "rules_python",
+    version = "2.5.2",
+    dev_dependency = True,
+)
+bazel_dep(
     name = "bazel_lib",
     version = "3.8.0",
     dev_dependency = True,
@@ -45,7 +50,7 @@ flake_pins = use_extension(
 )
 flake_pins.flake(
     name = "nixpkgs",
-    flake_file = "//tools/nix:flake/flake.nix",
+    flake_file = "//tools:nix/flake.nix",
 )
 flake_pins.package(
     name = "cachix",
@@ -69,6 +74,16 @@ flake_pins.package(
     flake = "nixpkgs",
 )
 use_repo(flake_pins, "cachix", "nixpkgs")
+
+bazel_wrapper_dev = use_extension(
+    "//extensions:bazel_wrapper.bzl",
+    "bazel_wrapper",
+    dev_dependency = True,
+)
+bazel_wrapper_dev.flake(
+    flake_file = "//tools:nix/bazel-wrapper/flake.nix",
+    shell_executable = "bash",
+)
 
 bazel_binaries = use_extension(
     "@rules_bazel_integration_test//:extensions.bzl",

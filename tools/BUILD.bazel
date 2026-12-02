@@ -1,5 +1,6 @@
 load("@buildifier_prebuilt//:rules.bzl", "buildifier")
 load("@rules_multirun//:defs.bzl", "command", "multirun")
+load("//:bazel_wrapper.bzl", "bazel_wrapper")
 
 buildifier(
     name = "buildifier.check",
@@ -51,3 +52,5 @@ multirun(
         ":nixfmt",
     ],
 )
+
+bazel_wrapper(name = "bazel_wrapper")
