@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#
+# Adds a package to the flake in 'example/', and writes the log of
+# `--lockfile_mode=error` with the stale facts in 'MODULE.bazel.lock' to '$OUT'.
+
+set -euo pipefail
+
+cd example
+
+sed -i.bak 's/inherit (pkgs)/inherit (pkgs) jq/' flake/packages.nix
+
+# The test of the log expects the error, so the status is ignored here.
+# shellcheck disable=SC2086
+"$BIT_BAZEL_BINARY" test $BAZEL_OPTS \
+  --lockfile_mode=error \
+  //... \
+  2>&1 | tee "$OUT" || true
