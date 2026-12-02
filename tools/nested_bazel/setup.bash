@@ -10,9 +10,21 @@ set -euo pipefail
 # one directory per test, which may run at the same time
 dir="$BAZEL_OUTPUT_BASE/inner_bazel/$NAME"
 
+# In a test, the paths are relative to the runfiles directory. In an action,
+# they're relative to the execution root.
+if [[ -n "${RUNFILES_DIR:-}" ]]; then
+  archive="$RUNFILES_DIR/$ARCHIVE"
+  runner="$RUNFILES_DIR/$RUNNER"
+else
+  archive="$PWD/$ARCHIVE"
+  runner="$PWD/$RUNNER"
+  export BIT_BAZEL_BINARY="$PWD/$BIT_BAZEL_BINARY"
+  export OUT="$PWD/$OUT"
+fi
+
 rm -rf "$dir/src"
 mkdir -p "$dir/src"
-tar -x -f "$RUNFILES_DIR/$ARCHIVE" -C "$dir/src"
+tar -x -f "$archive" -C "$dir/src"
 
 # ignored by git; flags for every inner invocation in 'example/'
 cat > "$dir/src/example/user.bazelrc" <<EOF
@@ -37,6 +49,5 @@ export BIT_STARTUP_OPTIONS="\
   --output_base=$dir/output_base \
   ${BAZEL_STARTUP_OPTS:-}"
 
-runner="$RUNFILES_DIR/$RUNNER"
 cd "$dir/src"
 exec "$runner" "$@"

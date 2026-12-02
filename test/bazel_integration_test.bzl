@@ -10,14 +10,17 @@ load(
 
 visibility(["//test/..."])
 
+def _escape_make_variables(path):
+    # 'env' expands Make variables
+    return path.replace("$", "$$")
+
 def bazel_integration_test(
         *,
         name,
         bazel_binary,
         runner,
         data = [],
-        env = {},
-        tags = []):
+        env = {}):
     """
     Runs a script with Bazel in the archive of the working tree.
 
@@ -35,8 +38,6 @@ def bazel_integration_test(
         additional runfiles of `runner`
       env: **dict[str, str]**
         additional environment variables of `runner`
-      tags: **list[str]**
-        additional tags of the test, e.g. `manual`
     """
     _bazel_integration_test(
         name = name,
@@ -59,15 +60,15 @@ def bazel_integration_test(
         ],
         env = env | {
             "ARCHIVE": "$(rlocationpath @git_archive//:archive.tar)",
-            "BAZEL_OUTPUT_BASE": OUTPUT_BASE,
-            "BAZEL_WORKSPACE_ROOT": WORKSPACE_ROOT,
+            "BAZEL_OUTPUT_BASE": _escape_make_variables(OUTPUT_BASE),
+            "BAZEL_WORKSPACE_ROOT": _escape_make_variables(WORKSPACE_ROOT),
             # `bazel run` of a test doesn't set `TEST_TARGET`
             "NAME": name,
             "RUNNER": "$(rlocationpath {})".format(runner),
         },
-        tags = tags + [
+        tags = [
             "no-sandbox",
             "requires-network",
         ],
-        test_runner = "//test:setup",
+        test_runner = "//tools/nested_bazel:setup",
     )

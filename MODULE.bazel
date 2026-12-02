@@ -66,14 +66,14 @@ use_repo(
     "build_bazel_bazel_9_x",
 )
 
-git_archive = use_repo_rule("//test:git_archive.bzl", "git_archive")
+git_archive = use_repo_rule("//tools/nested_bazel:git_archive.bzl", "git_archive")
 
 git_archive(
     name = "git_archive",
     dev_dependency = True,
 )
 
-local_config_bazel = use_repo_rule("//test:local_config_bazel.bzl", "local_config_bazel")
+local_config_bazel = use_repo_rule("//tools/nested_bazel:local_config_bazel.bzl", "local_config_bazel")
 
 local_config_bazel(
     name = "local_config_bazel",
