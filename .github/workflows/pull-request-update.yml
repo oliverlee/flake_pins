@@ -7,5 +7,6 @@ on:
 
 jobs:
   pull-request-update:
+    permissions: { id-token: write }
     uses: oliverlee/pull-request-update/.github/workflows/pull-request-update.yml@main
     secrets: inherit
