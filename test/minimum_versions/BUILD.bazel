@@ -22,7 +22,7 @@ done > $@
 )
 
 bazel_integration_test(
-    name = "minimum_versions",
+    name = "minimum_versions_" + BAZEL_VERSIONS[0]["version"],
     bazel_binary = bazel_binaries.label(BAZEL_VERSIONS[0]["version"]),
     data = [
         ":deps",
