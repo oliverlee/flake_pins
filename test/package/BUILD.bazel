@@ -1,44 +1,9 @@
 load("@bazel_binaries//:defs.bzl", "bazel_binaries")
 load("@bazel_lib//lib:testing.bzl", "assert_contains")
 load("@bazel_skylib//rules:expand_template.bzl", "expand_template")
-load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 load("//test:bazel_versions.bzl", "BAZEL_VERSIONS")
 load("//tools/nested_bazel:nested_bazel_action.bzl", "nested_bazel_action")
-
-_PACKAGE_TESTS = [
-    {
-        "expect": "fetch",
-        "file": "data",
-        "name": "fetch_cached",
-        "needs_lockfile": True,
-        "output": "data",
-        "package": "cached",
-    },
-    {
-        "expect": "build",
-        "file": "data",
-        "name": "build_uncached",
-        "needs_lockfile": False,
-        "output": "data",
-        "package": "build-test",
-    },
-    {
-        "expect": "build",
-        "file": "data",
-        "name": "build_uncached_with_lockfile",
-        "needs_lockfile": True,
-        "output": "data",
-        "package": "build-test",
-    },
-    {
-        "expect": "fail",
-        "file": "data",
-        "name": "require_cache_fetch_uncached",
-        "needs_lockfile": False,
-        "output": "data",
-        "package": "build-test",
-    },
-]
+load(":package_tests.bzl", "PACKAGE_TESTS")
 
 [
     (
@@ -60,13 +25,13 @@ _PACKAGE_TESTS = [
             ),
             data = [
                 ".bazelrc",
-                "flake/flake.nix",
+                "//test/package/flake:flake.nix",
                 module_file,
             ],
             env = {
                 "EXPECT": test["expect"],
                 "FILE": test["file"],
-                "FLAKE": "$(execpath flake/flake.nix)",
+                "FLAKE": "$(execpath //test/package/flake:flake.nix)",
                 "MODULE": "$(execpath {})".format(module_file),
                 "NEEDS_LOCKFILE": "1" if test["needs_lockfile"] else "",
                 "OUTPUT": test["output"],
@@ -92,33 +57,10 @@ _PACKAGE_TESTS = [
         ),
     )
     for bazel in BAZEL_VERSIONS
-    for test in _PACKAGE_TESTS
+    for test in PACKAGE_TESTS
     for test_name in ["{}_{}".format(
         test["name"],
         bazel["version"],
     )]
     for module_file in ["MODULE.bazel." + test_name]
-]
-
-_CACHED_PACKAGE_TESTS = [
-    "{}_{}".format(
-        test["name"],
-        bazel["version"],
-    )
-    for bazel in BAZEL_VERSIONS
-    for test in _PACKAGE_TESTS
-    if test["expect"] == "fetch"
-]
-
-[
-    sh_binary(
-        name = test_name + "_cached_package",
-        srcs = ["cached_package.bash"],
-        args = [
-            "$(rootpath flake/flake.nix)",
-            test_name,
-        ],
-        data = ["flake/flake.nix"],
-    )
-    for test_name in _CACHED_PACKAGE_TESTS
 ]
