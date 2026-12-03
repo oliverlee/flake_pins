@@ -1,0 +1,11 @@
+--- a/MODULE.bazel
++++ b/MODULE.bazel
+@@ -31,8 +31,6 @@
+     "io_bazel_rules_nogo",
+ )
+ 
+-register_toolchains("@go_toolchains//:all")
+-
+ bazel_dep(name = "gazelle", version = "0.36.0")
+ 
+ go_deps = use_extension("@gazelle//:extensions.bzl", "go_deps")

@@ -51,6 +51,24 @@ bazel_dep(
     dev_dependency = True,
 )
 
+# `rules_bazel_integration_test` depends on `rules_go` and `rules_kotlin`.
+# Toolchain resolution of any target fetches the repos of every registered
+# toolchain, e.g. the Go SDK and the Kotlin compiler. No target uses the
+# toolchains of `rules_go` or `rules_kotlin`.
+single_version_override(
+    module_name = "rules_go",
+    patch_strip = 1,
+    patches = ["//tools:patches/rules_go.patch"],
+    version = "0.59.0",
+)
+
+single_version_override(
+    module_name = "rules_kotlin",
+    patch_strip = 1,
+    patches = ["//tools:patches/rules_kotlin.patch"],
+    version = "1.9.6",
+)
+
 # `bazel_wrapper.bzl` refers to the generated `tools/bazel` of the root module.
 bazel_wrapper = use_extension("//extensions:bazel_wrapper.bzl", "bazel_wrapper")
 use_repo(bazel_wrapper, "flake_pins_bazel_wrapper")
