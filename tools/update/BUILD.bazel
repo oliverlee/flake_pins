@@ -1,0 +1,61 @@
+load("@bazel_binaries//:defs.bzl", "bazel_binaries")
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("//test:bazel_versions.bzl", "BAZEL_VERSIONS", "EXAMPLES")
+load("//tools/nested_bazel:nested_bazel_action.bzl", "nested_bazel_action")
+
+_LOCKFILES = [
+    {
+        "bazel": bazel,
+        "example": example,
+        "name": example["name"] + "_lockfile_" + bazel["version"],
+    }
+    for example in EXAMPLES
+    for bazel in BAZEL_VERSIONS
+    if bazel["version"] in example["versions"]
+]
+
+[
+    nested_bazel_action(
+        name = lockfile["name"],
+        out = lockfile["name"] + ".MODULE.bazel.lock",
+        bazel_binary = bazel_binaries.label(
+            bazel_binaries.versions.current if lockfile["bazel"]["version"] == "pinned" else lockfile["bazel"]["version"],
+        ),
+        env = {
+            "BAZEL_OPTS": " ".join(lockfile["bazel"]["flags"]),
+            "BAZEL_STARTUP_OPTS": " ".join(lockfile["bazel"]["startup_flags"]),
+            "EXAMPLE_DIR": lockfile["example"]["dir"],
+            "LOCKFILE": lockfile["bazel"]["lockfile"],
+            "REMOVE_INJECT_REPO": "" if lockfile["bazel"]["inject_repo"] else "1",
+        },
+        runner = "lockfile.bash",
+        tags = ["manual"],
+    )
+    for lockfile in _LOCKFILES
+]
+
+sh_binary(
+    name = "update",
+    srcs = ["update.bash"],
+    args = [
+        arg
+        for lockfile in _LOCKFILES
+        for arg in [
+            "$(rootpath :{})".format(lockfile["name"]),
+            lockfile["example"]["dir"] + "/" + lockfile["bazel"]["lockfile"],
+        ]
+    ],
+    data = ["@bazel_binaries_bazelisk//:bazelisk"] + [
+        ":" + lockfile["name"]
+        for lockfile in _LOCKFILES
+    ],
+    env = {
+        "BAZELISK": "$(rootpath @bazel_binaries_bazelisk//:bazelisk)",
+        "BAZEL_WRAPPER_EXAMPLES": " ".join([
+            example["dir"]
+            for example in EXAMPLES
+            if example["dir"].startswith("bazel_wrapper_example/")
+        ]),
+    },
+    tags = ["manual"],
+)

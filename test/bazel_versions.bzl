@@ -4,7 +4,7 @@ Versions of Bazel and examples for the integration tests.
 
 visibility([
     "//test/...",
-    "//tools/lockfile/...",
+    "//tools/update/...",
 ])
 
 # the versions of Bazel and their flags, starting with the minimum version

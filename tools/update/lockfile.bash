@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-#
-# Writes the lockfile of an example for one Bazel version to '$OUT', starting
-# from the lockfile of the version, which `setup.bash` copies.
 
 set -euo pipefail
 

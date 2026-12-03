@@ -10,5 +10,4 @@ cp lockfiles/bazel710.MODULE.bazel.lock MODULE.bazel.lock
 USE_BAZEL_VERSION=7.1.0 bazelisk test //...
 ```
 
-`bazelisk run //tools/lockfile:update_all` from the repository root updates
-example lockfiles.
+`bazelisk run //tools/update` from the repository root updates every lockfile.
