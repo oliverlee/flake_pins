@@ -27,7 +27,8 @@ set -euo pipefail
 
 readonly package='default'
 readonly shell_package='bash'
-readonly pinned_hash='sha256-plULiUVEfbMj29Xnckq+t8s655sTLYnT+zQMG9KHg1A='
+readonly ld_library_path=false
+readonly pinned_hash='sha256-Jyr+hmEEZhoKrVjgp7yPOGh+DuiyQKmQI9m1/hpuXgs='
 nix_options=('--option' 'extra-substituters' 'https://oliverlee.cachix.org' '--option' 'extra-trusted-public-keys' 'oliverlee.cachix.org-1:58fy+wCReIwjmQiTslvrmWkNrQwbhpuoqqelrwGyzf8=')
 
 # Prints the pinned store path of package $2 for system $1.
@@ -143,6 +144,18 @@ if [[ ! -f "$state_dir/hash" || "$(< "$state_dir/hash")" != "$files_hash" ]]; th
       exit 1
     fi
     rc+=("common --shell_executable=$shell_path/bin/bash")
+  fi
+
+  if [[ "$ld_library_path" == true ]]; then
+    if [[ ! -d "$env_path/lib" ]]; then
+      echo "package $package has no lib/ for LD_LIBRARY_PATH" >&2
+      exit 1
+    fi
+    rc+=(
+      "common --action_env=LD_LIBRARY_PATH=$env_path/lib"
+      "common --host_action_env=LD_LIBRARY_PATH=$env_path/lib"
+      "common --repo_env=LD_LIBRARY_PATH=$env_path/lib"
+    )
   fi
 
   printf '%s\n' "${rc[@]}" > "$state_dir/bazelrc"

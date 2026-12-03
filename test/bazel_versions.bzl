@@ -94,4 +94,13 @@ EXAMPLES = [
             "9.x",
         ],
     },
+    {
+        "dir": "bazel_wrapper_example/libraries_and_binaries",
+        "name": "bazel_wrapper_libraries_and_binaries_example",
+        "versions": [
+            "7.1.0",
+            "pinned",
+            "9.x",
+        ],
+    },
 ]

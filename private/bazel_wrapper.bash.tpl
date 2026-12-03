@@ -27,6 +27,7 @@ set -euo pipefail
 
 readonly package=@@PACKAGE@@
 readonly shell_package=@@SHELL_PACKAGE@@
+readonly ld_library_path=@@LD_LIBRARY_PATH@@
 readonly pinned_hash=@@HASH@@
 nix_options=(@@NIX_OPTIONS@@)
 
@@ -138,6 +139,18 @@ if [[ ! -f "$state_dir/hash" || "$(< "$state_dir/hash")" != "$files_hash" ]]; th
       exit 1
     fi
     rc+=("common --shell_executable=$shell_path/bin/bash")
+  fi
+
+  if [[ "$ld_library_path" == true ]]; then
+    if [[ ! -d "$env_path/lib" ]]; then
+      echo "package $package has no lib/ for LD_LIBRARY_PATH" >&2
+      exit 1
+    fi
+    rc+=(
+      "common --action_env=LD_LIBRARY_PATH=$env_path/lib"
+      "common --host_action_env=LD_LIBRARY_PATH=$env_path/lib"
+      "common --repo_env=LD_LIBRARY_PATH=$env_path/lib"
+    )
   fi
 
   printf '%s\n' "${rc[@]}" > "$state_dir/bazelrc"

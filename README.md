@@ -170,6 +170,8 @@ use the options in `.flake_pins/bazelrc`.
   test runner of Bazel, or a C++ compiler for the autodetected C++ toolchain.
 - `shell_executable` names a package of the flake, e.g. `bash`. Bazel uses
   `bin/bash` in that package as its shell executable. 
+- If `ld_library_path` is set to `true`, `lib/` of `package` is the
+  `LD_LIBRARY_PATH` of actions and repository rules.
 - `tools/bazel` writes `.flake_pins/` which contains a `bazelrc` and symlinks to
   the store paths of the packages. Add `.flake_pins/` to `.gitignore`, and to
   `.bazelignore` to keep `//...` from following the symlinks into `/nix/store`.

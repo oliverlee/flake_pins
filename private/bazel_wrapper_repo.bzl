@@ -73,15 +73,22 @@ def _env_bash(rctx, pins):
     expected_shell = ""
     if rctx.attr.shell_package:
         expected_shell = packages[rctx.attr.shell_package]["out"] + "/bin/bash"
+    expected_library_path = ""
+    if rctx.attr.ld_library_path:
+        expected_library_path = packages[rctx.attr.package]["out"] + "/lib"
 
     return """\
 expected_path={expected_path}
 expected_shell={expected_shell}
+expected_library_path={expected_library_path}
 repo_env_path={repo_env_path}
+repo_env_library_path={repo_env_library_path}
 """.format(
         expected_path = shell.quote(expected_path),
         expected_shell = shell.quote(expected_shell),
+        expected_library_path = shell.quote(expected_library_path),
         repo_env_path = shell.quote(rctx.getenv("PATH") or ""),
+        repo_env_library_path = shell.quote(rctx.getenv("LD_LIBRARY_PATH") or ""),
     )
 
 def _bazel_wrapper_repo_impl(rctx):
@@ -99,6 +106,7 @@ def _bazel_wrapper_repo_impl(rctx):
         substitutions = {
             "@@FLAKE_DIR@@": shell.quote(rctx.attr.flake_dir),
             "@@HASH@@": shell.quote(pins["hash"]),
+            "@@LD_LIBRARY_PATH@@": "true" if rctx.attr.ld_library_path else "false",
             "@@NIX_OPTIONS@@": " ".join([
                 shell.quote(option)
                 for option in nix_config_options(rctx.attr.nix_config)
@@ -129,6 +137,9 @@ bazel_wrapper_repo = repository_rule(
     attrs = {
         "flake_dir": attr.string(
             doc = "Directory of the flake, relative to the workspace root",
+        ),
+        "ld_library_path": attr.bool(
+            doc = "`lib/` of `package` is the `LD_LIBRARY_PATH`",
         ),
         "nix_config": attr.string_dict(
             doc = "Nix settings for `nix build`",
