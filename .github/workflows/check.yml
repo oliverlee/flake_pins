@@ -76,7 +76,7 @@ jobs:
 
     - name: check format
       run: |
-        bazelisk run //tools:format.check
+        bazelisk run //tools/format:check
 
   tools:
     runs-on: ubuntu-latest
