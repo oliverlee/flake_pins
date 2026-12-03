@@ -23,13 +23,16 @@
 
           default = pkgs.buildEnv {
             name = "bazel-env";
+            # `git` instead of `gitMinimal` depends on perl and python3. On
+            # macOS, python3 depends on clang, llvm and the Apple SDK: most of
+            # the closure.
             paths = builtins.attrValues {
               inherit (pkgs)
                 bash
                 coreutils
                 findutils
                 gawk
-                git
+                gitMinimal
                 gnugrep
                 gnused
                 gnutar
