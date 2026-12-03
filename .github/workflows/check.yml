@@ -14,15 +14,22 @@ jobs:
   integration-test-targets:
     runs-on: ubuntu-latest
     outputs:
-      tests: ${{ steps.query.outputs.tests }}
+      groups: ${{ steps.query.outputs.groups }}
+      versions: ${{ steps.query.outputs.versions }}
     steps:
     - uses: actions/checkout@v4
     - uses: ./.github/actions/ci-env-setup
       with:
         buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
+    # groups the tests by the Bazel version at the end of their name, e.g.
+    # `//test:example_bazel_7.1.0`
     - id: query
       run: |
-        echo "tests=$(bazelisk query 'tests(//test/...)' | jq -R -s -c 'split("\n")[:-1]')" >> "$GITHUB_OUTPUT"
+        groups="$(bazelisk query 'tests(//test/...)' | jq -R -s -c '
+          reduce (split("\n")[:-1][]) as $test ({};
+            .[$test | sub(".*_"; "")] += [$test])')"
+        echo "groups=$groups" >> "$GITHUB_OUTPUT"
+        echo "versions=$(jq -c keys <<< "$groups")" >> "$GITHUB_OUTPUT"
 
   integration-tests:
     needs:
@@ -34,21 +41,28 @@ jobs:
           - ubuntu-latest
           - ubuntu-24.04-arm
           - macos-latest
-        test: ${{ fromJSON(needs.integration-test-targets.outputs.tests) }}
+        bazel: ${{ fromJSON(needs.integration-test-targets.outputs.versions) }}
     runs-on: ${{ matrix.system }}
+    env:
+      TESTS: ${{ join(fromJSON(needs.integration-test-targets.outputs.groups)[matrix.bazel], ' ') }}
     steps:
     - uses: actions/checkout@v4
     - uses: ./.github/actions/ci-env-setup
       with:
         buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
-    # pushes the package that the test fetches to oliverlee.cachix.org
-    - if: contains(matrix.test, ':fetch_cached_')
+    # pushes the package that each `fetch_cached_*` test fetches to
+    # oliverlee.cachix.org
+    - if: contains(env.TESTS, ':fetch_cached_')
       env:
         CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
       run: |
-        bazelisk run ${{ matrix.test }}_cached_package | bazelisk run @cachix -- push oliverlee
+        for test in $TESTS; do
+          if [[ "$test" == *:fetch_cached_* ]]; then
+            bazelisk run "${test}_cached_package" | bazelisk run @cachix -- push oliverlee
+          fi
+        done
     - run: |
-        bazelisk test --test_output=streamed ${{ matrix.test }}
+        bazelisk test --test_output=errors $TESTS
 
   format:
     runs-on: ubuntu-latest
