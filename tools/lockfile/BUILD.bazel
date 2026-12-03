@@ -23,7 +23,7 @@ load("//tools/nested_bazel:nested_bazel_action.bzl", "nested_bazel_action")
         ),
         sh_binary(
             name = "update_" + bazel["version"],
-            srcs = ["update.bash"],
+            srcs = ["//private:update_file.bash"],
             args = [
                 "$(rootpath :{})".format(lockfile),
                 "example/" + bazel["lockfile"],

@@ -1,0 +1,7 @@
+exports_files(
+    [
+        "bazel_wrapper_test.bash",
+        "update_file.bash",
+    ],
+    visibility = ["//visibility:public"],
+)
