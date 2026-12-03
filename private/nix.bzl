@@ -22,6 +22,20 @@ def nix(ctx, args, *, timeout = 600):
         timeout = timeout,
     )
 
+def nix_config_options(nix_config):
+    """Returns the arguments of `nix` that set Nix settings.
+
+    Args:
+      nix_config: A dict of Nix settings, e.g. `{"max-jobs": "4"}`.
+
+    Returns:
+      `--option <name> <value>` for each setting.
+    """
+    options = []
+    for name, value in sorted(nix_config.items()):
+        options.extend(["--option", name, value])
+    return options
+
 def last_line(stderr):
     """Returns the error in the stderr of `nix`.
 

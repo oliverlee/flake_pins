@@ -1399,7 +1399,7 @@
     },
     "@@flake_pins~//:extensions.bzl%flake_pins": {
       "general": {
-        "bzlTransitiveDigest": "m4Ph0RS+p+zRQ3me+u933lsizpLGqvHRSOQKNYOmVH8=",
+        "bzlTransitiveDigest": "ZPcN9OLLlnmeAjrhrMVJ+i/n0CwXqjtT7pNLASChsSk=",
         "recordedFileInputs": {
           "@@flake_pins~//private/pins.nix": "ec7de7a0e19cfba44f95b30e99150ddfbddf3d4112c082845b8c7aca38fd6a66",
           "@@//flake/packages.nix": "a5e703f6d918e5f1aaf1aa070d8c48792c7c3aac92995b1091d0422d590f6dff",
@@ -1417,7 +1417,7 @@
             "attributes": {
               "build_file_content": "\nload(\"@rules_cc//cc:cc_library.bzl\", \"cc_library\")\n\ncc_library(\n    name = \"zlib\",\n    srcs = glob([\"lib/libz.*\"]),\n    hdrs = glob([\"dev/include/*.h\"]),\n    includes = [\"dev/include\"],\n    visibility = [\"//visibility:public\"],\n)\n",
               "flake_file": "@@//:flake/flake.nix",
-              "nix_options": [],
+              "nix_config": {},
               "outputs": [
                 "out",
                 "dev"
@@ -1432,7 +1432,7 @@
             "attributes": {
               "build_file_content": "load(\"@bazel_skylib//rules:native_binary.bzl\", \"native_binary\")\nnative_binary(\n    name = \"hello\",\n    src = \"bin/hello\",\n    out = \"hello\",\n    visibility = [\"//visibility:public\"],\n)\n            ",
               "flake_file": "@@//:flake/flake.nix",
-              "nix_options": [],
+              "nix_config": {},
               "outputs": [
                 "out"
               ],
@@ -1446,7 +1446,7 @@
             "attributes": {
               "build_file_content": "load(\"@bazel_skylib//rules:native_binary.bzl\", \"native_binary\")\nnative_binary(\n    name = \"cmp\",\n    src = \"bin/cmp\",\n    out = \"cmp\",\n    visibility = [\"//visibility:public\"],\n)\n            \nnative_binary(\n    name = \"diff\",\n    src = \"bin/diff\",\n    out = \"diff\",\n    visibility = [\"//visibility:public\"],\n)\n            ",
               "flake_file": "@@//:flake/flake.nix",
-              "nix_options": [],
+              "nix_config": {},
               "outputs": [
                 "out"
               ],

@@ -17,9 +17,9 @@ _flake = tag_class(
             doc = "`flake.nix` of the flake. Every file in its directory " +
                   "is part of the flake.",
         ),
-        "nix_options": attr.string_list(
-            doc = "Options to `nix build` for fetching and building the " +
-                  "packages, e.g. `--option extra-substituters <url>`",
+        "nix_config": attr.string_dict(
+            doc = "Nix settings for fetching and building the packages, " +
+                  "e.g. `{\"extra-substituters\": \"<url>\"}`",
         ),
     },
     doc = "Declares a flake",
@@ -297,7 +297,7 @@ def _flake_pins_impl(mctx):
                 name = repo,
                 build_file_content = _build_file_content(package),
                 flake_file = flake.tag.flake_file,
-                nix_options = flake.tag.nix_options,
+                nix_config = flake.tag.nix_config,
                 outputs = package.outputs,
                 package = flake_package_name,
                 pins = json.encode(_package_pins(flake.pins, flake_package_name)),
