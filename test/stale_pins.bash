@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
 #
-# Adds a package to the flake in 'example/', and writes the log of
+# Adds a package to the flake of the flake_pins example, and writes the log of
 # `--lockfile_mode=error` with the stale pins in 'MODULE.bazel.lock' to '$OUT'.
 
 set -euo pipefail
-
-cd example
 
 sed -i.bak 's/inherit (pkgs)/inherit (pkgs) jq/' tools/nix/packages.nix
 

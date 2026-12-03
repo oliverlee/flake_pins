@@ -1,0 +1,11 @@
+# Replace `@local_config_xcode`, which runs `xcrun` for each installed Xcode,
+# with the stub that Bazel generates on Linux. Bazel 7 rejects `+` in
+# repository names, and Bazel 9 loads `xcode_config` from `apple_support`.
+common:bazel7 --override_repository=bazel_tools~xcode_configure_extension~local_config_xcode=%workspace%/tools/local_config/local_config_xcode
+common:bazel8 --override_repository=bazel_tools+xcode_configure_extension+local_config_xcode=%workspace%/tools/local_config/local_config_xcode
+common:bazel9 --override_repository=bazel_tools+xcode_configure_extension+local_config_xcode=%workspace%/tools/local_config/local_config_xcode_bazel9
+
+# `rules_swift`, which Bazel 9 adds to the module graph, registers a toolchain
+# from this repo. Its rule runs `swiftc` probes if `swiftc` is on the `PATH`.
+# Nothing here builds Swift.
+common:bazel9 --override_repository=rules_swift++non_module_deps+build_bazel_rules_swift_local_config=%workspace%/tools/local_config/rules_swift_local_config

@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
 #
-# Runs `bazel test` in 'example/' with the minimum Bazel version, and with the
-# dependencies of `flake_pins` at the versions in its MODULE.bazel, from
-# '$DEPS_FILE', instead of the `bazel_dep`s of 'example/MODULE.bazel'. Fails if
-# a dependency resolves above the version that `flake_pins` requests.
+# Runs `bazel test` in the flake_pins example with the minimum Bazel version.
+# The dependencies of `flake_pins` at the versions in its 'MODULE.bazel', from
+# '$DEPS_FILE', replace the `bazel_dep`s in 'MODULE.bazel' of the example. Fails
+# if a dependency resolves above the version that `flake_pins` requests.
 
 set -euo pipefail
-
-cd example
 
 # `inject_repo` names repos of the deleted `bazel_dep`s, e.g. `rules_cc`.
 # buildozer exits with 3 when it doesn't change a file.

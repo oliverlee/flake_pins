@@ -1,7 +1,7 @@
 load("@bazel_binaries//:defs.bzl", "bazel_binaries")
 load("@rules_multirun//:defs.bzl", "multirun")
 load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
-load("//test:bazel_versions.bzl", "BAZEL_VERSIONS")
+load("//test:bazel_versions.bzl", "BAZEL_VERSIONS", "EXAMPLES")
 load("//tools/nested_bazel:nested_bazel_action.bzl", "nested_bazel_action")
 
 [
@@ -15,6 +15,7 @@ load("//tools/nested_bazel:nested_bazel_action.bzl", "nested_bazel_action")
             env = {
                 "BAZEL_OPTS": " ".join(bazel["flags"]),
                 "BAZEL_STARTUP_OPTS": " ".join(bazel["startup_flags"]),
+                "EXAMPLE_DIR": example["dir"],
                 "LOCKFILE": bazel["lockfile"],
                 "REMOVE_INJECT_REPO": "" if bazel["inject_repo"] else "1",
             },
@@ -22,21 +23,28 @@ load("//tools/nested_bazel:nested_bazel_action.bzl", "nested_bazel_action")
             tags = ["manual"],
         ),
         sh_binary(
-            name = "update_" + bazel["version"],
+            name = "update_" + example["name"] + "_" + bazel["version"],
             srcs = ["//private:update_file.bash"],
             args = [
                 "$(rootpath :{})".format(lockfile),
-                "example/" + bazel["lockfile"],
+                example["dir"] + "/" + bazel["lockfile"],
             ],
             data = [lockfile],
         ),
     )
+    for example in EXAMPLES
     for bazel in BAZEL_VERSIONS
-    for lockfile in ["lockfile_" + bazel["version"]]
+    if bazel["version"] in example["versions"]
+    for lockfile in [example["name"] + "_lockfile_" + bazel["version"]]
 ]
 
 multirun(
     name = "update_all",
-    commands = [":update_" + bazel["version"] for bazel in BAZEL_VERSIONS],
+    commands = [
+        ":update_" + example["name"] + "_" + bazel["version"]
+        for example in EXAMPLES
+        for bazel in BAZEL_VERSIONS
+        if bazel["version"] in example["versions"]
+    ],
     print_command = False,
 )

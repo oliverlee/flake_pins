@@ -31,6 +31,7 @@ bazel_integration_test(
     env = {
         "BUILDOZER": "$(rlocationpath @buildifier_prebuilt//:buildozer)",
         "DEPS_FILE": "$(rlocationpath :deps)",
+        "EXAMPLE_DIR": "flake_pins_example",
     },
     runner = "runner.bash",
 )

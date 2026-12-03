@@ -2,23 +2,26 @@ load("@bazel_binaries//:defs.bzl", "bazel_binaries")
 load("@bazel_lib//lib:testing.bzl", "assert_contains")
 load("//tools/nested_bazel:nested_bazel_action.bzl", "nested_bazel_action")
 load(":bazel_integration_test.bzl", "bazel_integration_test")
-load(":bazel_versions.bzl", "BAZEL_VERSIONS")
+load(":bazel_versions.bzl", "BAZEL_VERSIONS", "EXAMPLES")
 
 [
     bazel_integration_test(
-        name = "example_bazel_" + bazel["version"],
+        name = example["name"] + "_bazel_" + bazel["version"],
         bazel_binary = bazel_binaries.label(
             bazel_binaries.versions.current if bazel["version"] == "pinned" else bazel["version"],
         ),
         env = {
             "BAZEL_STARTUP_OPTS": " ".join(bazel["startup_flags"]),
             "BAZEL_TEST_OPTS": " ".join(bazel["flags"]),
+            "EXAMPLE_DIR": example["dir"],
             "LOCKFILE": bazel["lockfile"],
             "REMOVE_INJECT_REPO": "" if bazel["inject_repo"] else "1",
         },
         runner = "example.bash",
     )
+    for example in EXAMPLES
     for bazel in BAZEL_VERSIONS
+    if bazel["version"] in example["versions"]
 ]
 
 [
@@ -32,6 +35,7 @@ load(":bazel_versions.bzl", "BAZEL_VERSIONS")
             env = {
                 "BAZEL_OPTS": " ".join(bazel["flags"]),
                 "BAZEL_STARTUP_OPTS": " ".join(bazel["startup_flags"]),
+                "EXAMPLE_DIR": "flake_pins_example",
                 "LOCKFILE": bazel["lockfile"],
                 "REMOVE_INJECT_REPO": "" if bazel["inject_repo"] else "1",
             },

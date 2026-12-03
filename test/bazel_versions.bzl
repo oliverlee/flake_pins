@@ -1,5 +1,5 @@
 """
-Versions of Bazel for the integration tests.
+Versions of Bazel and examples for the integration tests.
 """
 
 visibility([
@@ -12,8 +12,8 @@ visibility([
 # `inject_repo` needs Bazel 7.4.0.
 #
 # `stale_pins_error` is the error of `--lockfile_mode=error` after the flake of
-# the example changes. Bazel 7 records the files of the extension instead of
-# facts.
+# the flake_pins example changes. Bazel 7 records the files of the extension
+# instead of facts.
 #
 # `--experimental_remote_repo_contents_cache` keeps reproducible repos, e.g.
 # registry modules, in the remote cache. Bazel 7 doesn't have the flag.
@@ -74,5 +74,24 @@ BAZEL_VERSIONS = [
         "stale_pins_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@flake_pins+//extensions:flake_pins.bzl%flake_pins' has changed its facts",
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "9.x",
+    },
+]
+
+# the workspaces of the integration tests, and the versions of Bazel that test
+# each one
+EXAMPLES = [
+    {
+        "dir": "flake_pins_example",
+        "name": "flake_pins_example",
+        "versions": [bazel["version"] for bazel in BAZEL_VERSIONS],
+    },
+    {
+        "dir": "bazel_wrapper_example/binaries",
+        "name": "bazel_wrapper_binaries_example",
+        "versions": [
+            "7.1.0",
+            "8.x",
+            "9.x",
+        ],
     },
 ]
