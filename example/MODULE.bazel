@@ -65,6 +65,10 @@ bazel_wrapper = use_extension(
 )
 bazel_wrapper.flake(
     flake_file = "//tools:bazel-wrapper/flake.nix",
+    nix_config = {
+        "extra-substituters": "https://oliverlee.cachix.org",
+        "extra-trusted-public-keys": "oliverlee.cachix.org-1:58fy+wCReIwjmQiTslvrmWkNrQwbhpuoqqelrwGyzf8=",
+    },
     shell_executable = "bash",
 )
 
