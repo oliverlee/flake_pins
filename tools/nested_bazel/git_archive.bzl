@@ -43,23 +43,18 @@ def _archive(rctx, tree, output):
     """
     Writes an archive of a tree object.
 
-    Archives a commit with a fixed date instead of the tree: 'git archive' sets
-    the modification time of the files to the commit time, or to the current
-    time for a tree.
+    Archives the tree instead of a commit: 'git archive' of a commit records the
+    commit ID, and a file left out of the archive still changes the commit ID.
+    Sets a fixed modification time: 'git archive' of a tree sets the current
+    time.
     """
-    commit = _git(
-        rctx,
-        ["commit-tree", "--no-gpg-sign", "-m", "working tree", tree],
-        {
-            "GIT_AUTHOR_DATE": "Sat, 01 Jan 2000 00:00:00 +0000",
-            "GIT_AUTHOR_EMAIL": "working-tree@localhost",
-            "GIT_AUTHOR_NAME": "working tree",
-            "GIT_COMMITTER_DATE": "Sat, 01 Jan 2000 00:00:00 +0000",
-            "GIT_COMMITTER_EMAIL": "working-tree@localhost",
-            "GIT_COMMITTER_NAME": "working tree",
-        },
-    ).strip()
-    _git(rctx, ["archive", "--format=tar", "--output=" + str(output), commit])
+    _git(rctx, [
+        "archive",
+        "--format=tar",
+        "--mtime=Sat, 01 Jan 2000 00:00:00 +0000",
+        "--output=" + str(output),
+        tree,
+    ])
 
 def _watch(rctx, files):
     """
