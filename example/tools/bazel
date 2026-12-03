@@ -45,7 +45,7 @@ function pinned_path
 }
 
 workspace_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-flake_dir="${workspace_root}"/'tools/nix'
+flake_dir="${workspace_root}"/'tools/bazel-wrapper'
 state_dir="${workspace_root}/.flake_pins"
 
 # Prints the entries of directory $1, recursively, with what its NAR records:
