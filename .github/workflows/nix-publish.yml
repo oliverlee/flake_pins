@@ -1,0 +1,55 @@
+name: nix-publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  flakes:
+    strategy:
+      fail-fast: false
+      matrix:
+        system:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+          - macos-latest
+    runs-on: ${{ matrix.system }}
+    steps:
+    - uses: actions/checkout@v4
+    - uses: ./.github/actions/ci-env-setup
+      with:
+        buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
+    # builds the packages of each flake and pushes the outputs missing from both
+    # cache.nixos.org and oliverlee.cachix.org
+    - env:
+        CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      run: |
+        function nix
+        {
+          command nix --extra-experimental-features 'nix-command flakes' "$@"
+        }
+        system="$(nix eval --impure --raw --expr builtins.currentSystem)"
+        exclude=(
+          # only the package tests can build it: they write its inputs
+          test/package/flake/
+        )
+        missing=()
+        for file in $(git ls-files '*flake.nix' "${exclude[@]/#/:!:}"); do
+          flake="path:$PWD/$(dirname "$file")"
+          for package in $(nix eval --raw "$flake#packages.$system" \
+              --apply 'p: toString (builtins.attrNames p)'); do
+            for path in $(nix build --no-link --print-out-paths "$flake#$package^*"); do
+              hash="$(basename "$path" | cut -d- -f1)"
+              if curl -sfo /dev/null "https://cache.nixos.org/$hash.narinfo" ||
+                curl -sfo /dev/null "https://oliverlee.cachix.org/$hash.narinfo"; then
+                echo "a cache already has $path"
+              else
+                missing+=("$path")
+              fi
+            done
+          done
+        done
+        if (( ${#missing[@]} > 0 )); then
+          printf '%s\n' "${missing[@]}" | bazelisk run @cachix -- push oliverlee
+        fi
