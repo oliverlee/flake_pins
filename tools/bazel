@@ -27,14 +27,14 @@ set -euo pipefail
 
 readonly package='default'
 readonly shell_package='bash'
-readonly pinned_hash='sha256-dxrKWfNxgKtj6g9TC2xRHBZxMGgqsCkvZi7O2L7hKT8='
+readonly pinned_hash='sha256-qk8a0IYyDDACptPkOw57UmQNZnh72/rClRvRsSjUXoM='
 nix_options=('--option' 'extra-substituters' 'https://oliverlee.cachix.org' '--option' 'extra-trusted-public-keys' 'oliverlee.cachix.org-1:58fy+wCReIwjmQiTslvrmWkNrQwbhpuoqqelrwGyzf8=')
 
 # Prints the pinned store path of package $2 for system $1.
 function pinned_path
 {
   case "$1 $2" in
-    'aarch64-darwin default') echo '/nix/store/j780xb87mwyf8q6vfhl7s9n5745d8qqg-bazel-env' ;;
+    'aarch64-darwin default') echo '/nix/store/cqqw3msgxa19fv66l8l15zarxhqrsqyg-bazel-env' ;;
     'aarch64-darwin bash') echo '/nix/store/spz5lsild4lzvgzl83va7zx03kmwqkf4-bash-interactive-5.3p9' ;;
     'aarch64-linux default') echo '/nix/store/q4h40z05yi6q8g2ns0ga6lv4s3zlpbf0-bazel-env' ;;
     'aarch64-linux bash') echo '/nix/store/rz4f9yygpc0f366mqdmv1vysrnv15nnj-bash-interactive-5.3p9' ;;
