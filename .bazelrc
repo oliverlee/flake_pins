@@ -4,5 +4,22 @@ startup --experimental_remote_repo_contents_cache
 
 import %workspace%/tools/common.bazelrc
 import %workspace%/tools/remote-cache.bazelrc
+import %workspace%/.flake_pins/bazelrc
+
+common --@rules_python//python/config_settings:bootstrap_impl=script
+
+# The autodetected C++ toolchain of `rules_multirun` uses the compiler of the
+# system. That compiler isn't on the PATH set by `tools/bazel`. `-B` tells `gcc`
+# where to find `as` and `ld`.
+common:local_toolchain_linux --repo_env=AR=/usr/bin/ar
+common:local_toolchain_linux --repo_env=CC=/usr/bin/cc
+common:local_toolchain_linux --copt=-B/usr/bin/
+common:local_toolchain_linux --linkopt=-B/usr/bin/
+
+common:local_toolchain_macos --repo_env=CC=/usr/bin/cc
+common:local_toolchain_macos --repo_env=LIBTOOL=/usr/bin/libtool
+
+common:linux --config=local_toolchain_linux
+common:macos --config=local_toolchain_macos
 
 try-import %workspace%/user.bazelrc

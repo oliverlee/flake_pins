@@ -76,6 +76,18 @@ jobs:
       run: |
         bazelisk run //tools:format.check
 
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: ./.github/actions/ci-env-setup
+      with:
+        buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
+
+    - name: check tools
+      run: |
+        bazelisk test //tools/...
+
   # https://emmer.dev/blog/skippable-github-status-checks-aren-t-really-required/
   # https://github.com/marketplace/actions/alls-green
   all:
@@ -84,6 +96,7 @@ jobs:
     needs:
       - format
       - integration-tests
+      - tools
     steps:
     - uses: re-actors/alls-green@release/v1
       with:

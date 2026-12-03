@@ -21,7 +21,7 @@ bazel_dep(name = "flake_pins", version = "...")
 flake_pins = use_extension("@flake_pins//extensions:flake_pins.bzl", "flake_pins")
 flake_pins.flake(
     name = "nixpkgs",
-    flake_file = "//nix:flake/flake.nix",
+    flake_file = "//tools:nix/flake.nix",
 )
 flake_pins.package(
     name = "hello",
@@ -102,6 +102,8 @@ on that `PATH`. Like the repositories of `flake_pins.package`, the script
 fetches the packages from their pinned store paths and builds them from the
 flake only when the pins are stale or a store path can't be fetched.
 
+The flake used by `bazel_wrapper.flake` should *differ*  from a flake used by `flake_pins.flake` in order to avoid unnecessary Nix evaluations.
+
 `MODULE.bazel`:
 
 ```starlark
@@ -111,7 +113,7 @@ bazel_wrapper = use_extension(
     dev_dependency = True,
 )
 bazel_wrapper.flake(
-    flake_file = "//tools:nix/flake.nix",
+    flake_file = "//tools:nix/bazel-wrapper/flake.nix",
     shell_executable = "bash",
 )
 ```

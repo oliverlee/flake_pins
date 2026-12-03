@@ -9,6 +9,7 @@ example/MODULE.bazel.lock linguist-generated
 example/lockfiles/*.MODULE.bazel.lock linguist-generated
 **/flake.lock linguist-generated
 
+tools/bazel linguist-generated
 example/tools/bazel linguist-generated
 
 *.bazel.tpl linguist-language=Starlark
