@@ -646,8 +646,8 @@
   },
   "facts": {
     "//extensions:bazel_wrapper.bzl%bazel_wrapper": {
-      "sha256-dxrKWfNxgKtj6g9TC2xRHBZxMGgqsCkvZi7O2L7hKT8=": {
-        "hash": "sha256-dxrKWfNxgKtj6g9TC2xRHBZxMGgqsCkvZi7O2L7hKT8=",
+      "sha256-qk8a0IYyDDACptPkOw57UmQNZnh72/rClRvRsSjUXoM=": {
+        "hash": "sha256-qk8a0IYyDDACptPkOw57UmQNZnh72/rClRvRsSjUXoM=",
         "paths": {
           "aarch64-darwin": {
             "bash": {
@@ -658,7 +658,7 @@
               "out": "/nix/store/spz5lsild4lzvgzl83va7zx03kmwqkf4-bash-interactive-5.3p9"
             },
             "default": {
-              "out": "/nix/store/j780xb87mwyf8q6vfhl7s9n5745d8qqg-bazel-env"
+              "out": "/nix/store/cqqw3msgxa19fv66l8l15zarxhqrsqyg-bazel-env"
             }
           },
           "aarch64-linux": {
@@ -691,8 +691,8 @@
       }
     },
     "//extensions:flake_pins.bzl%flake_pins": {
-      "sha256-hEMZ4bwG09El1DEe4OaFFKZh2Q1w4wvley7kw93Du2w=": {
-        "hash": "sha256-hEMZ4bwG09El1DEe4OaFFKZh2Q1w4wvley7kw93Du2w=",
+      "sha256-YOsA3yv6W96KkzJQL9QdXsROGBQYY2cSxt+/f3IFa4k=": {
+        "hash": "sha256-YOsA3yv6W96KkzJQL9QdXsROGBQYY2cSxt+/f3IFa4k=",
         "paths": {
           "aarch64-darwin": {
             "cachix": {
