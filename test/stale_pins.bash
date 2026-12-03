@@ -7,7 +7,7 @@ set -euo pipefail
 
 cd example
 
-sed -i.bak 's/inherit (pkgs)/inherit (pkgs) jq/' flake/packages.nix
+sed -i.bak 's/inherit (pkgs)/inherit (pkgs) jq/' tools/nix/packages.nix
 
 # The test of the log expects the error, so the status is ignored here.
 # shellcheck disable=SC2086
