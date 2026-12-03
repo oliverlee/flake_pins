@@ -28,6 +28,18 @@ bazel_dep(
     version = "2.5.2",
     dev_dependency = True,
 )
+
+# On macOS, the interpreter repo of `rules_python` 2.5.2 runs
+# `install_name_tool`, which is not included in the PATH set by `tools/bazel`.
+# Remove the override after a release with
+# https://github.com/bazel-contrib/rules_python/pull/4528.
+archive_override(
+    module_name = "rules_python",
+    integrity = "sha256-tcx/qB4kcx9ALpBPZQP4KvU6tI3y3FKkMMbRZBXaV2k=",
+    strip_prefix = "rules_python-fa926bec3d0c13d23af371c660d813ecf3f53a2a",
+    urls = ["https://github.com/bazel-contrib/rules_python/archive/fa926bec3d0c13d23af371c660d813ecf3f53a2a.tar.gz"],
+)
+
 bazel_dep(
     name = "bazel_lib",
     version = "3.8.0",

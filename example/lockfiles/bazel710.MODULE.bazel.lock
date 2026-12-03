@@ -14,7 +14,7 @@
   },
   "localOverrideHashes": {
     "bazel_tools": "1ae69322ac3823527337acf02016e8ee95813d8d356f47060255b8956fa642f0",
-    "flake_pins": "bc4ea17385686ba706137d9ce03aaddfa8201243f4459c0f8c8b98ee056ea30b"
+    "flake_pins": "920e15ddd5c3455ea9f1b68bab75a7ce74088223e6f12ecac996b14c322ade62"
   },
   "moduleDepGraph": {
     "<root>": {
@@ -169,7 +169,7 @@
           "usingModule": "flake_pins@_",
           "location": {
             "file": "@@flake_pins~//:MODULE.bazel",
-            "line": 43,
+            "line": 55,
             "column": 30
           },
           "imports": {
