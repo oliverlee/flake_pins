@@ -632,8 +632,8 @@
   },
   "facts": {
     "//extensions:bazel_wrapper.bzl%bazel_wrapper": {
-      "sha256-qk8a0IYyDDACptPkOw57UmQNZnh72/rClRvRsSjUXoM=": {
-        "hash": "sha256-qk8a0IYyDDACptPkOw57UmQNZnh72/rClRvRsSjUXoM=",
+      "sha256-VvkfeTwNH2zvpjYLLNAGzuUIKqPvcc60D980yFWHqU8=": {
+        "hash": "sha256-VvkfeTwNH2zvpjYLLNAGzuUIKqPvcc60D980yFWHqU8=",
         "paths": {
           "aarch64-darwin": {
             "bash": {
@@ -677,8 +677,8 @@
       }
     },
     "//extensions:flake_pins.bzl%flake_pins": {
-      "sha256-YOsA3yv6W96KkzJQL9QdXsROGBQYY2cSxt+/f3IFa4k=": {
-        "hash": "sha256-YOsA3yv6W96KkzJQL9QdXsROGBQYY2cSxt+/f3IFa4k=",
+      "sha256-qTYw2RvlD+rcDQhqbk/b4bgNDPtXSPgB3p5b97CqH6E=": {
+        "hash": "sha256-qTYw2RvlD+rcDQhqbk/b4bgNDPtXSPgB3p5b97CqH6E=",
         "paths": {
           "aarch64-darwin": {
             "cachix": {

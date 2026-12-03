@@ -124,17 +124,15 @@ bazel_wrapper.flake(
 {
   default = pkgs.buildEnv {
     name = "bazel-env";
-    paths = builtins.attrValues {
-      inherit (pkgs)
-        bash
-        coreutils
-        findutils
-        gawk
-        gnugrep
-        gnused
-        nix
-        ;
-    };
+    paths = with pkgs; [
+      bash
+      coreutils
+      findutils
+      gawk
+      gnugrep
+      gnused
+      nix
+    ];
     pathsToLink = [ "/bin" ];
   };
 

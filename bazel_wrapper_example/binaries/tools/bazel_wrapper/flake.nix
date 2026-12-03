@@ -26,18 +26,16 @@
             # repositories, and the tools of the test runner of Bazel, e.g.
             # `test-setup.sh`
             # https://github.com/bazelbuild/bazel/blob/4ce937baa8eaf49fc459964e346efd46b94fb451/tools/test/test-setup.sh
-            paths = builtins.attrValues {
-              inherit (pkgs)
-                bash
-                coreutils
-                findutils
-                gawk
-                gnugrep
-                gnused
-                hello
-                nix
-                ;
-            };
+            paths = with pkgs; [
+              bash
+              coreutils
+              findutils
+              gawk
+              gnugrep
+              gnused
+              hello
+              nix
+            ];
             pathsToLink = [ "/bin" ];
           };
 
