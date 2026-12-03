@@ -57,20 +57,5 @@ cc_library(
 )
 use_repo(flake_pins, "nixpkgs", "zlib")
 
-# generates `tools/bazel`
-bazel_wrapper = use_extension(
-    "@flake_pins//extensions:bazel_wrapper.bzl",
-    "bazel_wrapper",
-    dev_dependency = True,
-)
-bazel_wrapper.flake(
-    flake_file = "//tools:bazel-wrapper/flake.nix",
-    nix_config = {
-        "extra-substituters": "https://oliverlee.cachix.org",
-        "extra-trusted-public-keys": "oliverlee.cachix.org-1:58fy+wCReIwjmQiTslvrmWkNrQwbhpuoqqelrwGyzf8=",
-    },
-    shell_executable = "bash",
-)
-
 # lets `build_file_content` of the packages load `rules_cc`
 inject_repo(flake_pins, "rules_cc")

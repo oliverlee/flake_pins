@@ -1,2 +1,3 @@
-example
+bazel_wrapper_example
+flake_pins_example
 .flake_pins

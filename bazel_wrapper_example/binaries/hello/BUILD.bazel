@@ -1,0 +1,7 @@
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+# runs `hello` from the PATH set by `tools/bazel`
+sh_test(
+    name = "hello_test",
+    srcs = ["hello_test.bash"],
+)

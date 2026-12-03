@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# Runs '$RUNNER' in the archive of the working tree in '$ARCHIVE', like a
-# release archive. The archive is extracted to a directory in the output base
-# of the outer Bazel. The output base of the inner Bazel is in the same
-# directory and persists across runs.
+# Runs '$RUNNER' in the directory '$EXAMPLE_DIR', by default the root, of the
+# archive of the working tree in '$ARCHIVE', like a release archive. The archive
+# is extracted to a directory in the output base of the outer Bazel. The output
+# base of the inner Bazel is in the same directory and persists across runs.
 
 set -euo pipefail
 
@@ -26,9 +26,10 @@ fi
 rm -rf "$dir/src"
 mkdir -p "$dir/src"
 tar -x -f "$archive" -C "$dir/src"
+cd "$dir/src/${EXAMPLE_DIR:-.}"
 
-# ignored by git; flags for every inner invocation in 'example/'
-cat > "$dir/src/example/user.bazelrc" <<EOF
+# ignored by git; flags for every inner invocation
+cat > user.bazelrc <<EOF
 try-import $BAZEL_WORKSPACE_ROOT/user.bazelrc
 common --color=yes
 common --curses=no
@@ -37,13 +38,13 @@ EOF
 
 # the lockfile of this Bazel version, e.g. with the pins of the flakes
 if [[ -n "${LOCKFILE:-}" && "$LOCKFILE" != MODULE.bazel.lock ]]; then
-  cp "$dir/src/example/$LOCKFILE" "$dir/src/example/MODULE.bazel.lock"
+  cp "$LOCKFILE" MODULE.bazel.lock
 fi
 
 # `inject_repo` requires Bazel 7.4.
 if [[ -n "${REMOVE_INJECT_REPO:-}" ]]; then
-  sed -i.bak '/^inject_repo(/d' "$dir/src/example/MODULE.bazel"
-  rm "$dir/src/example/MODULE.bazel.bak"
+  sed -i.bak '/^inject_repo(/d' MODULE.bazel
+  rm MODULE.bazel.bak
 fi
 
 # the default of bazelisk, instead of the runfiles directory
@@ -61,5 +62,4 @@ export BIT_STARTUP_OPTIONS="\
   --output_base=$dir/output_base \
   ${BAZEL_STARTUP_OPTS:-}"
 
-cd "$dir/src"
 exec "$runner" "$@"

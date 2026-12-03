@@ -111,30 +111,15 @@
     "@@flake_pins~//extensions:bazel_wrapper.bzl%bazel_wrapper": {
       "general": {
         "bzlTransitiveDigest": "n3C0L2CL2e1/uZyX8WBlMLhLa9D7vxKrr+BYq+Qq7tI=",
-        "usagesDigest": "uEHlPQGsCzvQOwpXEtk/dJBFo0IxfWpudeVXBLmvJp0=",
-        "recordedFileInputs": {
-          "@@//tools/bazel-wrapper/flake.nix": "c7f914a09f57413b45a55a285e76a1f6e1951ebb0a187939151ede67c9eae100",
-          "@@//tools/bazel-wrapper/flake.lock": "9f1e6b57b5d023c108c9ffca8befcb3c7397f170e3830c188ff6a0666cef1e40",
-          "@@flake_pins~//private/pins.nix": "ec7de7a0e19cfba44f95b30e99150ddfbddf3d4112c082845b8c7aca38fd6a66"
-        },
-        "recordedDirentsInputs": {
-          "@@//tools/bazel-wrapper": "fb5ca758599720721ab375a53cc6ded0936b9e11d6fbdcadae7331cf2ac86c73"
-        },
+        "usagesDigest": "aRRBqE639UTleIHDVNHgXPuI+jObOWpXYIcckZtAGbM=",
+        "recordedFileInputs": {},
+        "recordedDirentsInputs": {},
         "envVariables": {},
         "generatedRepoSpecs": {
           "flake_pins_bazel_wrapper": {
             "bzlFile": "@@flake_pins~//private:bazel_wrapper_repo.bzl",
             "ruleClassName": "bazel_wrapper_repo",
-            "attributes": {
-              "flake_dir": "tools/bazel-wrapper",
-              "nix_config": {
-                "extra-substituters": "https://oliverlee.cachix.org",
-                "extra-trusted-public-keys": "oliverlee.cachix.org-1:58fy+wCReIwjmQiTslvrmWkNrQwbhpuoqqelrwGyzf8="
-              },
-              "package": "default",
-              "pins": "{\"hash\":\"sha256-Ga3S7NICxYXojQkDcDDe7vyCFcfvEQ3tzU0PAloIrb8=\",\"paths\":{\"aarch64-darwin\":{\"bash\":{\"dev\":\"/nix/store/90h1vvbvnixj07vwg789gpmr5l5pg47k-bash-interactive-5.3p9-dev\",\"doc\":\"/nix/store/9fxmamv3m2zw06lqc2xdyv561djwagqf-bash-interactive-5.3p9-doc\",\"info\":\"/nix/store/c3cmnyaq4vw378m3admrpqhwp6ygbbjj-bash-interactive-5.3p9-info\",\"man\":\"/nix/store/0p28znb8d7c4a9nicivsl33dsjqgg4jd-bash-interactive-5.3p9-man\",\"out\":\"/nix/store/spz5lsild4lzvgzl83va7zx03kmwqkf4-bash-interactive-5.3p9\"},\"default\":{\"out\":\"/nix/store/3phf581j9rqlkws87828g4xzji48ir3b-bazel-env\"}},\"aarch64-linux\":{\"bash\":{\"debug\":\"/nix/store/hmhjs91ivcmr114wz3ccpx9w9hidzdrw-bash-interactive-5.3p9-debug\",\"dev\":\"/nix/store/l5p1f986y2jw9pb7p4avzxi3asf0ybc5-bash-interactive-5.3p9-dev\",\"doc\":\"/nix/store/bg0rjy21vvcjjasigsb13swg269sw80z-bash-interactive-5.3p9-doc\",\"info\":\"/nix/store/7mcxdiipyjix35w0la364bc7hxh05dim-bash-interactive-5.3p9-info\",\"man\":\"/nix/store/w1yp9j09hxjn14jrm0ig58h08zr9b512-bash-interactive-5.3p9-man\",\"out\":\"/nix/store/rz4f9yygpc0f366mqdmv1vysrnv15nnj-bash-interactive-5.3p9\"},\"default\":{\"out\":\"/nix/store/hsfd4gk62nznkhdl77chw8xbyhcal27j-bazel-env\"}},\"x86_64-linux\":{\"bash\":{\"debug\":\"/nix/store/v7x6dhdl06h8hf272nnhgmi1dkqks42x-bash-interactive-5.3p9-debug\",\"dev\":\"/nix/store/dn24vj34pasdabj8cgki2nz74mvipbvp-bash-interactive-5.3p9-dev\",\"doc\":\"/nix/store/gjxvyrw1j9ndvdakfz8bywpfwvcxlasi-bash-interactive-5.3p9-doc\",\"info\":\"/nix/store/4n8zxbq6876qvgj711d73b8ghf26cx2z-bash-interactive-5.3p9-info\",\"man\":\"/nix/store/27a5b3hv4wasmz2j287prm5cq6xik98m-bash-interactive-5.3p9-man\",\"out\":\"/nix/store/9g53s4a9kv7k5xbfjhyaxjymgw62di6r-bash-interactive-5.3p9\"},\"default\":{\"out\":\"/nix/store/bjgdf0j9wmk5mpqgp17wxnl4pbrasx3b-bazel-env\"}}}}",
-              "shell_package": "bash"
-            }
+            "attributes": {}
           }
         },
         "moduleExtensionMetadata": {

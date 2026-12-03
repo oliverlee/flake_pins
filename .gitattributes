@@ -1,15 +1,13 @@
 /.github export-ignore
 /test export-ignore
-# `example/.bazelrc` imports `tools/*.bazelrc`
+# the `.bazelrc` files of the examples import `tools/*.bazelrc`
 /tools/* export-ignore
 /tools/*.bazelrc -export-ignore
 
-MODULE.bazel.lock linguist-generated
-example/MODULE.bazel.lock linguist-generated
-example/lockfiles/*.MODULE.bazel.lock linguist-generated
+*MODULE.bazel.lock linguist-generated
 **/flake.lock linguist-generated
 
 tools/bazel linguist-generated
-example/tools/bazel linguist-generated
+bazel_wrapper_example/*/tools/bazel linguist-generated
 
 *.bazel.tpl linguist-language=Starlark

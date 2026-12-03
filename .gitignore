@@ -1,4 +1,4 @@
 /bazel-*
-/example/bazel-*
+/bazel_wrapper_example/*/MODULE.bazel.lock
 user.bazelrc
 .flake_pins/
