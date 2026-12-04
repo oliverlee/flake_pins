@@ -10,17 +10,17 @@ _BUILD_TIMEOUT_SECONDS = 30 * 60
 
 _FETCH_PATHS_NIX = Label("//private:fetch_paths.nix")
 
-# `--repo_env=FLAKE_PINS_VERBOSE=1` prints whether each output is fetched or
+# `--repo_env=SKYFLAKE_VERBOSE=1` prints whether each output is fetched or
 # built, e.g. the binary cache that Nix copies a store path from.
-_VERBOSE = "FLAKE_PINS_VERBOSE"
+_VERBOSE = "SKYFLAKE_VERBOSE"
 
-# `--repo_env=FLAKE_PINS_REQUIRE_CACHE_FETCH=1` fails instead of building an
+# `--repo_env=SKYFLAKE_REQUIRE_CACHE_FETCH=1` fails instead of building an
 # output from the flake, e.g. to require in CI that every output is fetched.
-_REQUIRE_CACHE_FETCH = "FLAKE_PINS_REQUIRE_CACHE_FETCH"
+_REQUIRE_CACHE_FETCH = "SKYFLAKE_REQUIRE_CACHE_FETCH"
 
 # `nix build --out-link <prefix>` links `out` at `<prefix>` and every other
 # output at `<prefix>-<output>`.
-_OUT_LINK_PREFIX = "flake_pins/out-link"
+_OUT_LINK_PREFIX = "skyflake/out-link"
 
 # Evaluates to the store path of each output of the package for this system.
 # Fails if the store paths are stale.
@@ -43,7 +43,7 @@ def _store_paths(rctx, flake_dir):
       A struct with a dict from output to `store_paths`, and the
       `reason` it's empty, or `None`.
     """
-    fetch_paths_file = rctx.path("flake_pins/fetch_paths.json")
+    fetch_paths_file = rctx.path("skyflake/fetch_paths.json")
     rctx.file(fetch_paths_file, rctx.attr.fetch_paths, executable = False)
     rctx.watch(_FETCH_PATHS_NIX)
     result = nix(rctx, [

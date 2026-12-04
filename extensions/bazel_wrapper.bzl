@@ -37,10 +37,10 @@ _flake = tag_class(
           "once by a dev dependency.",
 )
 
-# `@flake_pins//:bazel_wrapper.bzl` refers to this repository. The extension
+# `@skyflake//:bazel_wrapper.bzl` refers to this repository. The extension
 # creates it even without a `flake` tag. Without facts, `tools/bazel` reads the
 # store paths in `MODULE.bazel.lock` from the attributes of this repository.
-_REPO = "flake_pins_bazel_wrapper"
+_REPO = "skyflake_bazel_wrapper"
 
 def _repo_attrs(mctx, *, tag, facts):
     """Returns the attributes of `bazel_wrapper_repo` for a `flake` tag.

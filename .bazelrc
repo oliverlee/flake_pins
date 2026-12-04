@@ -4,7 +4,7 @@ startup --experimental_remote_repo_contents_cache
 
 import %workspace%/tools/common.bazelrc
 import %workspace%/tools/remote-cache.bazelrc
-import %workspace%/.flake_pins/bazelrc
+import %workspace%/.skyflake/bazelrc
 
 common --@rules_python//python/config_settings:bootstrap_impl=script
 

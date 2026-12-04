@@ -238,7 +238,7 @@
     "@@rules_bazel_integration_test+//:extensions.bzl%bazel_binaries": {
       "general": {
         "bzlTransitiveDigest": "XC9nqZ31LIbq8N7cEK+rYa2iXNQLcJ3cyGWw+zPZlc0=",
-        "usagesDigest": "N0qimpYQ6fcjAStzjypKYq3bWO1MQLpmzthI4oJSm3o=",
+        "usagesDigest": "X+iJzoeIGeIN9Uc6aFLZLYDXIzEA5h6iOZgGecebQjg=",
         "recordedInputs": [
           "REPO_MAPPING:rules_bazel_integration_test+,bazel_skylib bazel_skylib+",
           "REPO_MAPPING:rules_bazel_integration_test+,cgrindel_bazel_starlib cgrindel_bazel_starlib+"
@@ -677,8 +677,8 @@
       }
     },
     "//extensions:nix_packages.bzl%nix_packages": {
-      "sha256-qTYw2RvlD+rcDQhqbk/b4bgNDPtXSPgB3p5b97CqH6E=": {
-        "hash": "sha256-qTYw2RvlD+rcDQhqbk/b4bgNDPtXSPgB3p5b97CqH6E=",
+      "sha256-rWbDLGlivnmx4W6KcLwV8buSCq5K697+DPiBIylJu+8=": {
+        "hash": "sha256-rWbDLGlivnmx4W6KcLwV8buSCq5K697+DPiBIylJu+8=",
         "store_paths": {
           "aarch64-darwin": {
             "cachix": {

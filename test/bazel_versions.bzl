@@ -12,8 +12,8 @@ visibility([
 # `inject_repo` needs Bazel 7.4.0.
 #
 # `stale_store_paths_error` is the error of `--lockfile_mode=error` after the
-# flake of the flake_pins example changes. Bazel 7 records the files of the extension
-# instead of facts.
+# flake of the nix_packages example changes. Bazel 7 records the files of the
+# extension instead of facts.
 #
 # `--experimental_remote_repo_contents_cache` keeps reproducible repos, e.g.
 # registry modules, in the remote cache. Bazel 7 doesn't have the flag.
@@ -49,7 +49,7 @@ BAZEL_VERSIONS = [
         ],
         "inject_repo": True,
         "lockfile": "MODULE.bazel.lock",
-        "stale_store_paths_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@flake_pins+//extensions:nix_packages.bzl%nix_packages' has changed its facts",
+        "stale_store_paths_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@skyflake+//extensions:nix_packages.bzl%nix_packages' has changed its facts",
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "pinned",
     },
@@ -60,7 +60,7 @@ BAZEL_VERSIONS = [
         ],
         "inject_repo": True,
         "lockfile": "lockfiles/bazel8x.MODULE.bazel.lock",
-        "stale_store_paths_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@flake_pins+//extensions:nix_packages.bzl%nix_packages' has changed its facts",
+        "stale_store_paths_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@skyflake+//extensions:nix_packages.bzl%nix_packages' has changed its facts",
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "8.x",
     },
@@ -71,7 +71,7 @@ BAZEL_VERSIONS = [
         ],
         "inject_repo": True,
         "lockfile": "lockfiles/bazel9x.MODULE.bazel.lock",
-        "stale_store_paths_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@flake_pins+//extensions:nix_packages.bzl%nix_packages' has changed its facts",
+        "stale_store_paths_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@skyflake+//extensions:nix_packages.bzl%nix_packages' has changed its facts",
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "9.x",
     },

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Fails if tools/bazel is stale, or if Bazel doesn't use the options in
-# '.flake_pins/bazelrc'. The checks use bash builtins: the 'PATH' may not
+# '.skyflake/bazelrc'. The checks use bash builtins: the 'PATH' may not
 # include `diff`.
 
 set -euo pipefail
@@ -43,7 +43,7 @@ fi
 
 if [[ -n "$rc_failed" ]]; then
   printf 'Run Bazel with bazelisk, add the following to .bazelrc, and ensure it is not overridden:' >&2
-  printf '\n\n  import %%workspace%%/.flake_pins/bazelrc\n\n' >&2
+  printf '\n\n  import %%workspace%%/.skyflake/bazelrc\n\n' >&2
   status=1
 fi
 

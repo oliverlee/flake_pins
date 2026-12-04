@@ -1,5 +1,5 @@
 {
-  description = "development tools for flake_pins";
+  description = "development tools for skyflake";
 
   inputs = {
     bazel-wrapper.url = "path:./bazel-wrapper";

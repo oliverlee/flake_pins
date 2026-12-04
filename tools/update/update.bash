@@ -17,7 +17,7 @@ while (($#)); do
 done
 
 # Each example needs to run its `tools/bazel` to possibly set up
-# `%workspace%/.flake_pins/bazelrc`.
+# `%workspace%/.skyflake/bazelrc`.
 unset BAZELISK_SKIP_WRAPPER
 
 for dir in $BAZEL_WRAPPER_EXAMPLES; do

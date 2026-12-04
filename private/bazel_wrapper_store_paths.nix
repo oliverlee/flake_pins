@@ -34,7 +34,7 @@ let
     extension:
     let
       fetchPaths = fromJSON (
-        extension.general.generatedRepoSpecs.flake_pins_bazel_wrapper.attributes.fetch_paths or "null"
+        extension.general.generatedRepoSpecs.skyflake_bazel_wrapper.attributes.fetch_paths or "null"
       );
     in
     if fetchPaths != null && fetchPaths.hash == hash then fetchPaths else null
@@ -51,7 +51,7 @@ let
       head (
         (
           if length paths > 1 then
-            builtins.trace "warning: ${lockfile} has more than one entry of the bazel_wrapper extension. This should never happen. Please report it at https://github.com/oliverlee/flake_pins/issues. Using the first entry."
+            builtins.trace "warning: ${lockfile} has more than one entry of the bazel_wrapper extension. This should never happen. Please report it at https://github.com/oliverlee/skyflake/issues. Using the first entry."
           else
             (x: x)
         )

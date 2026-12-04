@@ -58,7 +58,7 @@ jobs:
         for test in $TESTS; do
           if [[ "$test" == *:fetch_cached_* ]]; then
             # runs Bazel once at a time: two `tools/bazel` at once race on
-            # `.flake_pins/`, and two bazelisks on downloading Bazel
+            # `.skyflake/`, and two bazelisks on downloading Bazel
             path="$(bazelisk run "//test/package/flake:${test#*:}_cached_package")"
             echo "$path" | bazelisk run @cachix -- push oliverlee
           fi

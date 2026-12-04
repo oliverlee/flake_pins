@@ -5,7 +5,7 @@ common --experimental_convenience_symlinks=ignore
 
 import %workspace%/tools/local_config/local_config.bazelrc
 
-import %workspace%/.flake_pins/bazelrc
+import %workspace%/.skyflake/bazelrc
 
 # Bazel 7 configures the autodetected C++ toolchain for `sh_binary`, e.g.
 # `//tools:bazel_wrapper.update`. The autodetected toolchain uses the system

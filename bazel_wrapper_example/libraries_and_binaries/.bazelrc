@@ -5,7 +5,7 @@ common --experimental_convenience_symlinks=ignore
 
 import %workspace%/tools/local_config/local_config.bazelrc
 
-import %workspace%/.flake_pins/bazelrc
+import %workspace%/.skyflake/bazelrc
 
 # The autodetected C++ toolchain of `ld_library_path/` uses the system compiler,
 # but that's excluded by the PATH set by `tools/bazel`. `-B` tells `gcc` where

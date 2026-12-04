@@ -4,8 +4,8 @@ load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//private:action_env.bzl", "action_env", "exec_files")
 
-_GENERATED = Label("@flake_pins_bazel_wrapper//:bazel")
-_ENV_BASH = Label("@flake_pins_bazel_wrapper//:env.bash")
+_GENERATED = Label("@skyflake_bazel_wrapper//:bazel")
+_ENV_BASH = Label("@skyflake_bazel_wrapper//:env.bash")
 
 def bazel_wrapper(*, name = "bazel_wrapper", **kwargs):
     """Declares targets that update and check `tools/bazel`.
@@ -19,7 +19,7 @@ def bazel_wrapper(*, name = "bazel_wrapper", **kwargs):
     - `<name>.update`: `bazelisk run //tools:<name>.update` writes
       `tools/bazel`.
     - `<name>.test`: fails if `tools/bazel` differs from the generated script,
-      or if Bazel doesn't use the options in `.flake_pins/bazelrc`.
+      or if Bazel doesn't use the options in `.skyflake/bazelrc`.
 
     Args:
       name: Prefix of the names of the targets.
