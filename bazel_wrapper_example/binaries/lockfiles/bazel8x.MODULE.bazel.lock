@@ -2683,8 +2683,8 @@
   },
   "facts": {
     "@@flake_pins+//extensions:bazel_wrapper.bzl%bazel_wrapper": {
-      "sha256-QGNhvED/8JrKai9wyRH/VRtlyi6CxytDHCMbG94yE+4=": {
-        "hash": "sha256-QGNhvED/8JrKai9wyRH/VRtlyi6CxytDHCMbG94yE+4=",
+      "sha256-plULiUVEfbMj29Xnckq+t8s655sTLYnT+zQMG9KHg1A=": {
+        "hash": "sha256-plULiUVEfbMj29Xnckq+t8s655sTLYnT+zQMG9KHg1A=",
         "paths": {
           "aarch64-darwin": {
             "bash": {

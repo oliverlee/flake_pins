@@ -27,7 +27,7 @@ set -euo pipefail
 
 readonly package='default'
 readonly shell_package='bash'
-readonly pinned_hash='sha256-qk8a0IYyDDACptPkOw57UmQNZnh72/rClRvRsSjUXoM='
+readonly pinned_hash='sha256-VvkfeTwNH2zvpjYLLNAGzuUIKqPvcc60D980yFWHqU8='
 nix_options=('--option' 'extra-substituters' 'https://oliverlee.cachix.org' '--option' 'extra-trusted-public-keys' 'oliverlee.cachix.org-1:58fy+wCReIwjmQiTslvrmWkNrQwbhpuoqqelrwGyzf8=')
 
 # Prints the pinned store path of package $2 for system $1.

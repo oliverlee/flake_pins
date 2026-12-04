@@ -27,22 +27,21 @@
             # macOS, python3 depends on clang, llvm and the Apple SDK: most of
             # the closure.
             paths =
-              builtins.attrValues {
-                inherit (pkgs)
-                  bash
-                  coreutils
-                  findutils
-                  gawk
-                  gitMinimal
-                  gnugrep
-                  gnused
-                  gnutar
-                  nix
-                  ;
-              }
+              with pkgs;
+              [
+                bash
+                coreutils
+                findutils
+                gawk
+                gitMinimal
+                gnugrep
+                gnused
+                gnutar
+                nix
+              ]
               # On macOS, the Nix garbage collector runs `lsof` to find runtime
               # roots.
-              ++ nixpkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ pkgs.lsof ];
+              ++ lib.optionals stdenv.hostPlatform.isDarwin [ lsof ];
             pathsToLink = [ "/bin" ];
           };
         }
