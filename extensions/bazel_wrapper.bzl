@@ -1,4 +1,4 @@
-"""Module extension that generates `tools/bazel` from the pins of a flake."""
+"""Module extension that generates `tools/bazel` and pins the packages of its flake."""
 
 load("@bazel_skylib//lib:paths.bzl", "paths")
 load("//private:bazel_wrapper_repo.bzl", "bazel_wrapper_repo")
@@ -38,7 +38,8 @@ _flake = tag_class(
 )
 
 # `@flake_pins//:bazel_wrapper.bzl` refers to this repository. The extension
-# creates it even without a `flake` tag.
+# creates it even without a `flake` tag. Without facts, `tools/bazel` reads the
+# pins in `MODULE.bazel.lock` from the attributes of this repository.
 _REPO = "flake_pins_bazel_wrapper"
 
 def _repo_attrs(mctx, *, tag, facts):

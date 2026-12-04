@@ -1,4 +1,4 @@
-"""Macro that keeps `tools/bazel` up to date with the pins of a flake."""
+"""Macro that keeps `tools/bazel` up to date."""
 
 load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
@@ -18,9 +18,8 @@ def bazel_wrapper(*, name = "bazel_wrapper", **kwargs):
 
     - `<name>.update`: `bazelisk run //tools:<name>.update` writes
       `tools/bazel`.
-    - `<name>.test`: fails if `tools/bazel` differs from the script generated
-      from the store paths recorded in `MODULE.bazel.lock`, or if Bazel
-      doesn't use the options in `.flake_pins/bazelrc`.
+    - `<name>.test`: fails if `tools/bazel` differs from the generated script,
+      or if Bazel doesn't use the options in `.flake_pins/bazelrc`.
 
     Args:
       name: Prefix of the names of the targets.

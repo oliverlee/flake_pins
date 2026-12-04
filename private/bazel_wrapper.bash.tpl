@@ -6,10 +6,11 @@
 # Bazelisk runs this script with the Bazel to run in 'BAZEL_REAL'. The script
 # runs Bazel with the 'PATH' set to 'bin/' of a package of a flake, and writes
 # '.flake_pins/bazelrc'. The rc sets the same 'PATH' for actions and repository
-# rules, and optionally the shell executable. It fetches the pinned store paths
-# from a binary cache, and builds a package from the flake only when the pins
-# are stale or the store path can't be fetched. The out links in '.flake_pins/'
-# keep the packages until this script or a file in the flake directory changes.
+# rules, and optionally the shell executable. It fetches the store paths pinned
+# in 'MODULE.bazel.lock' from a binary cache, and builds a package from the
+# flake only when the pins are stale or the store path can't be fetched. The out
+# links in '.flake_pins/' keep the packages until this script or a file in the
+# flake directory changes.
 #
 # The script requites the following on the host 'PATH', before it sets the
 # hermetic 'PATH':
@@ -28,21 +29,12 @@ set -euo pipefail
 readonly package=@@PACKAGE@@
 readonly shell_package=@@SHELL_PACKAGE@@
 readonly ld_library_path=@@LD_LIBRARY_PATH@@
-readonly pinned_hash=@@HASH@@
 nix_options=(@@NIX_OPTIONS@@)
-
-# Prints the pinned store path of package $2 for system $1.
-function pinned_path
-{
-  case "$1 $2" in
-@@PINNED_PATHS@@
-    *) return 1 ;;
-  esac
-}
 
 workspace_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 flake_dir="${workspace_root}"/@@FLAKE_DIR@@
 state_dir="${workspace_root}/.flake_pins"
+lockfile="${workspace_root}/MODULE.bazel.lock"
 
 # Prints the entries of directory $1, recursively, with what its NAR records:
 # the path of each entry, the contents and the executable bit of a file, and the
@@ -92,40 +84,43 @@ function nix_command
 }
 
 # Links the `out` output of package $1 at out link $2, from its pinned store
-# path or built from the flake, and prints the store path.
+# path $3 or built from the flake, and prints the store path.
 function realise
 {
-  local store_path
-  if [[ "$hash" != "$pinned_hash" ]]; then
-    echo "building $1 from the flake: the pins in ${BASH_SOURCE[0]} are stale" >&2
-  elif ! store_path=$(pinned_path "$system" "$1"); then
-    echo "building $1 from the flake: no pin for $system" >&2
-  elif nix_command build --out-link "$2" "${nix_options[@]+"${nix_options[@]}"}" "$store_path"; then
-    readlink "$2"
+  local name="$1" out_path="$2" store_path="$3"
+  if [[ -z "$store_path" ]]; then
+    echo "building $name from the flake: $lockfile has no pin of $name for this flake on $system" >&2
+  elif nix_command build --out-link "$out_path" "${nix_options[@]+"${nix_options[@]}"}" "$store_path"; then
+    readlink "$out_path"
     return
   else
-    echo "building $1 from the flake: unable to fetch $store_path" >&2
+    echo "building $name from the flake: unable to fetch $store_path" >&2
   fi
-  nix_command build --out-link "$2" "${nix_options[@]+"${nix_options[@]}"}" "path:${flake_dir}#$1^out"
-  readlink "$2"
+  nix_command build --out-link "$out_path" "${nix_options[@]+"${nix_options[@]}"}" "path:${flake_dir}#$name^out"
+  readlink "$out_path"
 }
 
 files_hash=$(files_hash)
 if [[ ! -f "$state_dir/hash" || "$(< "$state_dir/hash")" != "$files_hash" ]]; then
-  # Nix identifies a `path:` flake by the NAR hash of its directory.
-  system_and_hash=$(
-    FLAKE_DIR="$flake_dir" nix_command eval --impure --raw --expr '
-      builtins.currentSystem + " " + (builtins.fetchTree {
-        type = "path";
-        path = builtins.getEnv "FLAKE_DIR";
-      }).narHash'
+  pinned=$(
+    FLAKE_DIR="$flake_dir" \
+    LOCKFILE="$lockfile" \
+    PACKAGE="$package" \
+    SHELL_PACKAGE="$shell_package" \
+      nix_command eval --impure --raw --expr @@PINNED_EXPR@@ --apply '
+        pinned: pinned {
+          flakeDir = builtins.getEnv "FLAKE_DIR";
+          lockfile = builtins.getEnv "LOCKFILE";
+          package = builtins.getEnv "PACKAGE";
+          shellPackage = builtins.getEnv "SHELL_PACKAGE";
+        }'
   )
-  read -r system hash <<< "$system_and_hash"
+  IFS=';' read -r system package_pin shell_package_pin <<< "$pinned"
 
   rm -rf "$state_dir"
   mkdir -p "$state_dir"
 
-  env_path=$(realise "$package" "$state_dir/env")
+  env_path=$(realise "$package" "$state_dir/env" "$package_pin")
   rc=(
     "common --action_env=PATH=$env_path/bin"
     "common --host_action_env=PATH=$env_path/bin"
@@ -133,7 +128,7 @@ if [[ ! -f "$state_dir/hash" || "$(< "$state_dir/hash")" != "$files_hash" ]]; th
   )
 
   if [[ -n "$shell_package" ]]; then
-    shell_path=$(realise "$shell_package" "$state_dir/shell")
+    shell_path=$(realise "$shell_package" "$state_dir/shell" "$shell_package_pin")
     if [[ ! "$env_path/bin/bash" -ef "$shell_path/bin/bash" ]]; then
       echo "bin/bash of package $package isn't bin/bash of package $shell_package" >&2
       exit 1

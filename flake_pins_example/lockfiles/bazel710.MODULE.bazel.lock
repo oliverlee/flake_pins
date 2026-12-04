@@ -1416,7 +1416,7 @@
     },
     "@@flake_pins~//extensions:bazel_wrapper.bzl%bazel_wrapper": {
       "general": {
-        "bzlTransitiveDigest": "yYVIB4I7G83u/+0fycFVd4Sa6tZLkZF2gdqrfWlyxoE=",
+        "bzlTransitiveDigest": "tvSYPZ2O4dp5oMBmK07zRY9tf9W+4Dr7eCqBtJXLq0Q=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
         "envVariables": {},
