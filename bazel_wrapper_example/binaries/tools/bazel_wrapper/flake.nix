@@ -39,7 +39,7 @@
             pathsToLink = [ "/bin" ];
           };
 
-          # the shell executable. It provides `bin/bash` of `default`.
+          # the shell executable used by Bazel
           inherit (pkgs) bash;
         }
       );

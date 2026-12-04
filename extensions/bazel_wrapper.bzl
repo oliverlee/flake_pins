@@ -12,6 +12,11 @@ _flake = tag_class(
             doc = "`flake.nix` of the flake. Every file in its directory " +
                   "is part of the flake.",
         ),
+        "ld_library_path": attr.bool(
+            doc = "If true, `lib/` of `package` is the `LD_LIBRARY_PATH` " +
+                  "of the actions and the repository rules of Bazel, e.g. " +
+                  "for prebuilt binaries that load shared libraries",
+        ),
         "nix_config": attr.string_dict(
             doc = "Nix settings for fetching and building the packages, " +
                   "e.g. `{\"extra-substituters\": \"<url>\"}`",
@@ -72,6 +77,7 @@ def _repo_attrs(mctx, *, tag, facts):
 
     return hash, pins, {
         "flake_dir": paths.join(tag.flake_file.package, dir),
+        "ld_library_path": tag.ld_library_path,
         "nix_config": tag.nix_config,
         "package": tag.package,
         "pins": json.encode(pins),

@@ -1,11 +1,11 @@
-"""Rules that record the shell and the `PATH` of an action."""
+"""Rules that record the shell, `PATH`, and `LD_LIBRARY_PATH` of an action."""
 
 visibility("//...")
 
-# These are later used by `bazel_wrapper_test` to check that `PATH` and
-# (optionally) `--shell_executable` are set correctly.
+# These are later used by `bazel_wrapper_test` to check that `PATH`, and
+# optionally `--shell_executable` and `LD_LIBRARY_PATH`, are set correctly.
 _COMMAND = """\
-printf 'action_shell=%q\\naction_path=%q\\n' "$BASH" "$PATH" > "$1"
+printf 'action_shell=%q\\naction_path=%q\\naction_library_path=%q\\n' "$BASH" "$PATH" "${LD_LIBRARY_PATH-}" > "$1"
 """
 
 def _action_env_impl(ctx):
@@ -21,7 +21,8 @@ def _action_env_impl(ctx):
 
 action_env = rule(
     implementation = _action_env_impl,
-    doc = "Records the shell and the `PATH` of an action in a bash file",
+    doc = "Records the shell, `PATH`, and `LD_LIBRARY_PATH` of an action " +
+          "in a bash file",
 )
 
 def _exec_files_impl(ctx):

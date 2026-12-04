@@ -110,7 +110,7 @@
     },
     "@@flake_pins~//extensions:bazel_wrapper.bzl%bazel_wrapper": {
       "general": {
-        "bzlTransitiveDigest": "n3C0L2CL2e1/uZyX8WBlMLhLa9D7vxKrr+BYq+Qq7tI=",
+        "bzlTransitiveDigest": "yYVIB4I7G83u/+0fycFVd4Sa6tZLkZF2gdqrfWlyxoE=",
         "usagesDigest": "aRRBqE639UTleIHDVNHgXPuI+jObOWpXYIcckZtAGbM=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},

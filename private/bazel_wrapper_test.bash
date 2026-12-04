@@ -32,6 +32,11 @@ source "$EXEC_ACTION_ENV"
 check "--action_env sets the PATH of the test to" "${PATH#.:}" "$expected_path"
 check "--host_action_env sets the PATH of actions in the exec configuration to" "$action_path" "$expected_path"
 check "--repo_env sets the PATH of repository rules to" "$repo_env_path" "$expected_path"
+if [[ -n "$expected_library_path" ]]; then
+  check "--action_env sets the LD_LIBRARY_PATH of the test to" "${LD_LIBRARY_PATH-}" "$expected_library_path"
+  check "--host_action_env sets the LD_LIBRARY_PATH of actions in the exec configuration to" "$action_library_path" "$expected_library_path"
+  check "--repo_env sets the LD_LIBRARY_PATH of repository rules to" "$repo_env_library_path" "$expected_library_path"
+fi
 if [[ -n "$expected_shell" ]]; then
   check "--shell_executable sets the shell of actions to" "$action_shell" "$expected_shell"
 fi
