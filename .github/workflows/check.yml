@@ -78,7 +78,7 @@ jobs:
       run: |
         bazelisk run //tools/format:check
 
-  tools:
+  everything-else:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -98,7 +98,7 @@ jobs:
     needs:
       - format
       - integration-tests
-      - tools
+      - everything-else
     steps:
     - uses: re-actors/alls-green@release/v1
       with:
