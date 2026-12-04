@@ -22,7 +22,7 @@
           # `tools/bazel` sets the PATH to `bin/` of this package.
           default = pkgs.buildEnv {
             name = "bazel-env";
-            # `hello` for `//hello:hello_test`, `nix` for the `flake_pins`
+            # `hello` for `//hello:hello_test`, `nix` for the `nix_packages`
             # repositories, and the tools of the test runner of Bazel, e.g.
             # `test-setup.sh`
             # https://github.com/bazelbuild/bazel/blob/4ce937baa8eaf49fc459964e346efd46b94fb451/tools/test/test-setup.sh

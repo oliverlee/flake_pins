@@ -1,9 +1,9 @@
 # flake_pins
 
 A Bazel module extension that provides the packages of a Nix flake as
-repositories. It fetches each package from its pinned store path in a binary
-cache, without evaluating the flake, and builds the package from the flake only
-when its pin is stale or can't be fetched.
+repositories. It fetches each package from its store path in a binary cache,
+without evaluating the flake, and builds the package from the flake only when
+its store path is stale or can't be fetched.
 
 Evaluating a flake that uses nixpkgs first fetches the nixpkgs source, which
 takes 10-20 s on a fresh machine such as a CI runner. [`rules_nixpkgs`]
@@ -18,17 +18,17 @@ after a file in the flake directory changes. [Devbox] uses the same approach.
 ```starlark
 bazel_dep(name = "flake_pins", version = "...")
 
-flake_pins = use_extension("@flake_pins//extensions:flake_pins.bzl", "flake_pins")
-flake_pins.flake(
+nix_packages = use_extension("@flake_pins//extensions:nix_packages.bzl", "nix_packages")
+nix_packages.flake(
     name = "nixpkgs",
     flake_file = "//tools:nix/flake.nix",
 )
-flake_pins.package(
+nix_packages.package(
     name = "hello",
     binaries = ["hello"],
     flake = "nixpkgs",
 )
-use_repo(flake_pins, "nixpkgs")
+use_repo(nix_packages, "nixpkgs")
 ```
 
 `@nixpkgs` is the hub repository of the flake, and `@nixpkgs//hello` is a
@@ -49,7 +49,7 @@ them into the extension with [`inject_repo`]. This can only be used in the root
 module.
 
 ```starlark
-flake_pins.package(
+nix_packages.package(
     name = "zlib",
     build_file_content = """
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
@@ -69,13 +69,13 @@ cc_library(
     ],
     targets = ["zlib"],
 )
-inject_repo(flake_pins, "rules_cc")
+inject_repo(nix_packages, "rules_cc")
 ```
 
 `@nixpkgs//zlib` is the `cc_library`.
 
 `repo_name` names the repository of a package, e.g. `repo_name = "zlib"` for
-`use_repo(flake_pins, "zlib")`. The hub repository still aliases `targets`,
+`use_repo(nix_packages, "zlib")`. The hub repository still aliases `targets`,
 which may then be empty. Like the name of a flake, `repo_name` must be unique
 across the modules that use the extension.
 
@@ -98,11 +98,11 @@ hermetic: it sets the `PATH` of actions to a hard-coded value, e.g.
 a [`buildEnv`], and writes `.flake_pins/bazelrc`. The rc sets the same `PATH`
 for actions, tests, and repository rules, ensuring `PATH` is the same on every
 machine of a system. Optionally, the rc sets the shell executable to the `bash`
-on that `PATH`. Like the repositories of `flake_pins.package`, the script
-fetches the packages from their pinned store paths and builds them from the
-flake only when the pins are stale or a store path can't be fetched.
+on that `PATH`. Like the repositories of `nix_packages.package`, the script
+fetches the packages from their store paths and builds them from the flake
+only when the store paths are stale or can't be fetched.
 
-The flake used by `bazel_wrapper.flake` should *differ*  from a flake used by `flake_pins.flake` in order to avoid unnecessary Nix evaluations.
+The flake used by `bazel_wrapper.flake` should *differ*  from a flake used by `nix_packages.flake` in order to avoid unnecessary Nix evaluations.
 
 `MODULE.bazel`:
 
@@ -166,8 +166,9 @@ use the options in `.flake_pins/bazelrc`.
 
 - `bin/` of `package` (`default` by default) is the `PATH`. The `PATH` must
   include every tool that Bazel, its actions, and its repository rules use, e.g.
-  `nix` for the `flake_pins` extension, `sed`, `grep`, `awk`, and `find` for the
-  test runner of Bazel, or a C++ compiler for the autodetected C++ toolchain.
+  `nix` for the `nix_packages` extension, `sed`, `grep`, `awk`, and `find` for
+  the test runner of Bazel, or a C++ compiler for the autodetected C++
+  toolchain.
 - `shell_executable` names a package of the flake, e.g. `bash`. Bazel uses
   `bin/bash` in that package as its shell executable. 
 - If `ld_library_path` is set to `true`, `lib/` of `package` is the

@@ -6,9 +6,9 @@
 # Bazelisk runs this script with the Bazel to run in 'BAZEL_REAL'. The script
 # runs Bazel with the 'PATH' set to 'bin/' of a package of a flake, and writes
 # '.flake_pins/bazelrc'. The rc sets the same 'PATH' for actions and repository
-# rules, and optionally the shell executable. It fetches the store paths pinned
-# in 'MODULE.bazel.lock' from a binary cache, and builds a package from the
-# flake only when the pins are stale or the store path can't be fetched. The out
+# rules, and optionally the shell executable. It fetches the store paths
+# recorded in 'MODULE.bazel.lock' from a binary cache, and builds a package from
+# the flake only when the store paths are stale or can't be fetched. The out
 # links in '.flake_pins/' keep the packages until this script or a file in the
 # flake directory changes.
 #
@@ -86,13 +86,13 @@ function nix_command
   nix --extra-experimental-features 'nix-command flakes' "$@"
 }
 
-# Links the `out` output of package $1 at out link $2, from its pinned store
-# path $3 or built from the flake, and prints the store path.
+# Links the `out` output of package $1 at out link $2, from its store path
+# $3 or built from the flake, and prints the store path.
 function realise
 {
   local name="$1" out_path="$2" store_path="$3"
   if [[ -z "$store_path" ]]; then
-    echo "building $name from the flake: $lockfile has no pin of $name for this flake on $system" >&2
+    echo "building $name from the flake: $lockfile has no store path of $name for this flake on $system" >&2
   elif nix_command build --out-link "$out_path" "${nix_options[@]+"${nix_options[@]}"}" "$store_path"; then
     readlink "$out_path"
     return
@@ -105,16 +105,16 @@ function realise
 
 files_hash=$(files_hash)
 if [[ ! -f "$state_dir/hash" || "$(< "$state_dir/hash")" != "$files_hash" ]]; then
-  pinned=$(
+  store_paths=$(
     FLAKE_DIR="$flake_dir" \
     LOCKFILE="$lockfile" \
     PACKAGE="$package" \
     SHELL_PACKAGE="$shell_package" \
       nix_command eval --impure --raw --expr '
 # Returns the system, and the store paths of `package` and `shellPackage` which
-# are encoded in `MODULE.bazel.lock`. Bazel 8.5 and later record the pins as
-# facts; earlier versions record them as JSON in the `pins` attribute of the
-# repository of the extension.
+# are encoded in `MODULE.bazel.lock`. Bazel 8.5 and later record the fetch
+# paths as facts; earlier versions record them as JSON in the `fetch_paths`
+# attribute of the repository of the extension.
 {
   flakeDir,
   lockfile,
@@ -146,15 +146,17 @@ let
   fromSpecs = map (
     extension:
     let
-      pins = fromJSON (
-        extension.general.generatedRepoSpecs.flake_pins_bazel_wrapper.attributes.pins or "null"
+      fetchPaths = fromJSON (
+        extension.general.generatedRepoSpecs.flake_pins_bazel_wrapper.attributes.fetch_paths or "null"
       );
     in
-    if pins != null && pins.hash == hash then pins else null
+    if fetchPaths != null && fetchPaths.hash == hash then fetchPaths else null
   ) (wrapperValues (lock.moduleExtensions or { }));
   candidates = if fromFacts != [ ] then fromFacts else fromSpecs;
 
-  paths = map (pins: if pins == null then { } else pins.paths.${system} or { }) candidates;
+  paths = map (
+    fetchPaths: if fetchPaths == null then { } else fetchPaths.store_paths.${system} or { }
+  ) candidates;
   systemPaths =
     if paths == [ ] then
       { }
@@ -176,19 +178,19 @@ builtins.concatStringsSep ";" [
   (out shellPackage)
 ]
 ' --apply '
-        pinned: pinned {
+        storePaths: storePaths {
           flakeDir = builtins.getEnv "FLAKE_DIR";
           lockfile = builtins.getEnv "LOCKFILE";
           package = builtins.getEnv "PACKAGE";
           shellPackage = builtins.getEnv "SHELL_PACKAGE";
         }'
   )
-  IFS=';' read -r system package_pin shell_package_pin <<< "$pinned"
+  IFS=';' read -r system package_store_path shell_package_store_path <<< "$store_paths"
 
   rm -rf "$state_dir"
   mkdir -p "$state_dir"
 
-  env_path=$(realise "$package" "$state_dir/env" "$package_pin")
+  env_path=$(realise "$package" "$state_dir/env" "$package_store_path")
   rc=(
     "common --action_env=PATH=$env_path/bin"
     "common --host_action_env=PATH=$env_path/bin"
@@ -196,7 +198,7 @@ builtins.concatStringsSep ";" [
   )
 
   if [[ -n "$shell_package" ]]; then
-    shell_path=$(realise "$shell_package" "$state_dir/shell" "$shell_package_pin")
+    shell_path=$(realise "$shell_package" "$state_dir/shell" "$shell_package_store_path")
     if [[ ! "$env_path/bin/bash" -ef "$shell_path/bin/bash" ]]; then
       echo "bin/bash of package $package isn't bin/bash of package $shell_package" >&2
       exit 1

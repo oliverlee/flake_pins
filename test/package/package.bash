@@ -4,7 +4,7 @@
 # test named '$TEST', and writes the log, with whether `flake_package` fetches
 # or builds it, to '$OUT'. If '$REQUIRE_CACHE_FETCH' is set, the build fails
 # instead of building the package. If '$NEEDS_LOCKFILE' is set,
-# `bazel mod deps` records the pins in the lockfile first.
+# `bazel mod deps` records the store paths in the lockfile first.
 
 set -euo pipefail
 

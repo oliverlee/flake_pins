@@ -48,7 +48,7 @@ load(":package_tests.bzl", "PACKAGE_TESTS")
             actual = test_name + "_log",
             expected = {
                 "build": "built {package}^{output} from the flake",
-                "fail": "unable to find a pinned store path of {package}^{output}",
+                "fail": "unable to find the store path of {package}^{output}",
                 "fetch": "from 'https://oliverlee.cachix.org'",
             }[test["expect"]].format(
                 output = test["output"],

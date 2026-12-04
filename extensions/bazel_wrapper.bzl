@@ -1,9 +1,9 @@
-"""Module extension that generates `tools/bazel` and pins the packages of its flake."""
+"""Module extension that generates `tools/bazel` and records the store paths of its flake."""
 
 load("@bazel_skylib//lib:paths.bzl", "paths")
 load("//private:bazel_wrapper_repo.bzl", "bazel_wrapper_repo")
+load("//private:fetch_paths.bzl", "extension_metadata", "fetch_paths_of")
 load("//private:flake_dir.bzl", "flake_dir")
-load("//private:pins.bzl", "extension_metadata", "flake_pins_of")
 
 _flake = tag_class(
     attrs = {
@@ -39,7 +39,7 @@ _flake = tag_class(
 
 # `@flake_pins//:bazel_wrapper.bzl` refers to this repository. The extension
 # creates it even without a `flake` tag. Without facts, `tools/bazel` reads the
-# pins in `MODULE.bazel.lock` from the attributes of this repository.
+# store paths in `MODULE.bazel.lock` from the attributes of this repository.
 _REPO = "flake_pins_bazel_wrapper"
 
 def _repo_attrs(mctx, *, tag, facts):
@@ -51,7 +51,7 @@ def _repo_attrs(mctx, *, tag, facts):
       facts: Facts of a previous evaluation of the extension.
 
     Returns:
-      A tuple of the NAR hash of the flake, its pins, and a dict of the
+      A tuple of the NAR hash of the flake, its fetch paths, and a dict of the
       attributes.
     """
 
@@ -61,14 +61,14 @@ def _repo_attrs(mctx, *, tag, facts):
         fail("use the bazel_wrapper extension with dev_dependency = True")
 
     dir = flake_dir(flake_file = tag.flake_file)
-    hash, pins = flake_pins_of(mctx, flake_file = tag.flake_file, facts = facts)
+    hash, fetch_paths = fetch_paths_of(mctx, flake_file = tag.flake_file, facts = facts)
 
     # A package may be missing for some systems. `bazel_wrapper_repo` fails on
     # those systems only.
     for package in [tag.package, tag.shell_executable]:
         if package and not [
             packages
-            for packages in pins["paths"].values()
+            for packages in fetch_paths["store_paths"].values()
             if "out" in packages.get(package, {})
         ]:
             fail("flake {} has no package {} with an out output".format(
@@ -76,12 +76,12 @@ def _repo_attrs(mctx, *, tag, facts):
                 package,
             ))
 
-    return hash, pins, {
+    return hash, fetch_paths, {
+        "fetch_paths": json.encode(fetch_paths),
         "flake_dir": paths.join(tag.flake_file.package, dir),
         "ld_library_path": tag.ld_library_path,
         "nix_config": tag.nix_config,
         "package": tag.package,
-        "pins": json.encode(pins),
         "shell_package": tag.shell_executable,
     }
 
@@ -94,12 +94,12 @@ def _bazel_wrapper_impl(mctx):
         for tag in module.tags.flake:
             if attrs:
                 fail("bazel_wrapper has more than one flake tag")
-            hash, pins, attrs = _repo_attrs(
+            hash, fetch_paths, attrs = _repo_attrs(
                 mctx,
                 tag = tag,
                 facts = facts or {},
             )
-            recorded[hash] = pins
+            recorded[hash] = fetch_paths
 
     bazel_wrapper_repo(name = _REPO, **(attrs or {}))
 

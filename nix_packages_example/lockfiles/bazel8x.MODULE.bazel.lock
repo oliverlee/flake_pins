@@ -2682,10 +2682,10 @@
     }
   },
   "facts": {
-    "@@flake_pins+//extensions:flake_pins.bzl%flake_pins": {
+    "@@flake_pins+//extensions:nix_packages.bzl%nix_packages": {
       "sha256-UAFT/M2gGt2O+fyvQosbuY8N8fZv/T9h/5VJeljm5l8=": {
         "hash": "sha256-UAFT/M2gGt2O+fyvQosbuY8N8fZv/T9h/5VJeljm5l8=",
-        "paths": {
+        "store_paths": {
           "aarch64-darwin": {
             "diffutils": {
               "info": "/nix/store/pjmkma4wlkgxq0vyphvla7ra9jridgm2-diffutils-3.12-info",

@@ -1,7 +1,7 @@
 # Returns the system, and the store paths of `package` and `shellPackage` which
-# are encoded in `MODULE.bazel.lock`. Bazel 8.5 and later record the pins as
-# facts; earlier versions record them as JSON in the `pins` attribute of the
-# repository of the extension.
+# are encoded in `MODULE.bazel.lock`. Bazel 8.5 and later record the fetch
+# paths as facts; earlier versions record them as JSON in the `fetch_paths`
+# attribute of the repository of the extension.
 {
   flakeDir,
   lockfile,
@@ -33,15 +33,17 @@ let
   fromSpecs = map (
     extension:
     let
-      pins = fromJSON (
-        extension.general.generatedRepoSpecs.flake_pins_bazel_wrapper.attributes.pins or "null"
+      fetchPaths = fromJSON (
+        extension.general.generatedRepoSpecs.flake_pins_bazel_wrapper.attributes.fetch_paths or "null"
       );
     in
-    if pins != null && pins.hash == hash then pins else null
+    if fetchPaths != null && fetchPaths.hash == hash then fetchPaths else null
   ) (wrapperValues (lock.moduleExtensions or { }));
   candidates = if fromFacts != [ ] then fromFacts else fromSpecs;
 
-  paths = map (pins: if pins == null then { } else pins.paths.${system} or { }) candidates;
+  paths = map (
+    fetchPaths: if fetchPaths == null then { } else fetchPaths.store_paths.${system} or { }
+  ) candidates;
   systemPaths =
     if paths == [ ] then
       { }

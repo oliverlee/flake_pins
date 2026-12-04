@@ -1,25 +1,25 @@
-"""Helpers that evaluate and record the pins of flakes in module extensions."""
+"""Helpers that evaluate and record the fetch paths of flakes in module extensions."""
 
 load(":nix.bzl", "nix")
 
 visibility("//...")
 
-_PINS_NIX = Label("//private:pins.nix")
+_FETCH_PATHS_NIX = Label("//private:fetch_paths.nix")
 
-# Evaluating the pins evaluates the flake for every system it lists. This
-# fetches the inputs of the flake, e.g. nixpkgs.
+# Evaluating the fetch paths evaluates the flake for every system it lists.
+# This fetches the inputs of the flake, e.g. nixpkgs.
 _EVAL_TIMEOUT_SECONDS = 30 * 60
 
 _EVAL_EXPR = """
-(import {pins_nix}).{function} {dir}
+(import {fetch_paths_nix}).{function} {dir}
 """
 
 def _eval(mctx, function, dir):
-    """Evaluates a function of `pins.nix` for a flake directory.
+    """Evaluates a function of `fetch_paths.nix` for a flake directory.
 
     Args:
       mctx: The module context.
-      function: `scan` or `pins`.
+      function: `scan` or `fetchPaths`.
       dir: Directory of the flake, a path without symlinks.
 
     Returns:
@@ -35,7 +35,7 @@ def _eval(mctx, function, dir):
             _EVAL_EXPR.format(
                 dir = json.encode(str(dir)),
                 function = function,
-                pins_nix = json.encode(str(mctx.path(_PINS_NIX))),
+                fetch_paths_nix = json.encode(str(mctx.path(_FETCH_PATHS_NIX))),
             ),
         ],
         timeout = _EVAL_TIMEOUT_SECONDS,
@@ -48,8 +48,8 @@ def _eval(mctx, function, dir):
         ))
     return json.decode(result.stdout)
 
-def flake_pins_of(mctx, *, flake_file, facts):
-    """Returns the pins of a flake from the facts, or generates them.
+def fetch_paths_of(mctx, *, flake_file, facts):
+    """Returns the fetch paths of a flake from the facts, or generates them.
 
     Args:
       mctx: The module context.
@@ -57,7 +57,7 @@ def flake_pins_of(mctx, *, flake_file, facts):
       facts: Facts of a previous evaluation of the extension.
 
     Returns:
-      A tuple of the NAR hash of the flake and its pins.
+      A tuple of the NAR hash of the flake and its fetch paths.
     """
 
     # a `path:` flake can't use a path with a symlink in it, e.g. a module
@@ -74,24 +74,24 @@ def flake_pins_of(mctx, *, flake_file, facts):
             mctx.watch(file)
 
     hash = scan["hash"]
-    pins = facts[hash] if hash in facts else _eval(mctx, "pins", dir)
-    return hash, pins
+    fetch_paths = facts[hash] if hash in facts else _eval(mctx, "fetchPaths", dir)
+    return hash, fetch_paths
 
 def extension_metadata(mctx, *, facts, recorded):
-    """Returns the metadata of an extension that records pins.
+    """Returns the metadata of an extension that records fetch paths.
 
     Args:
       mctx: The module context.
       facts: `mctx.facts`, or `None` before Bazel 8.5.
-      recorded: Pins of each flake, by NAR hash.
+      recorded: Fetch paths of each flake, by NAR hash.
 
     Returns:
       The result of `mctx.extension_metadata`.
     """
 
     # Bazel 8.5 records facts in `MODULE.bazel.lock`. Earlier versions record
-    # pins in the extension-generated repositories by marking the extension as
-    # *not* reproducible.
+    # fetch paths in the extension-generated repositories by marking the
+    # extension as *not* reproducible.
     if facts == None:
         return mctx.extension_metadata(reproducible = False)
 

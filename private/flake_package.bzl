@@ -8,7 +8,7 @@ visibility("//...")
 # default timeout of `repository_ctx.execute`.
 _BUILD_TIMEOUT_SECONDS = 30 * 60
 
-_PINS_NIX = Label("//private:pins.nix")
+_FETCH_PATHS_NIX = Label("//private:fetch_paths.nix")
 
 # `--repo_env=FLAKE_PINS_VERBOSE=1` prints whether each output is fetched or
 # built, e.g. the binary cache that Nix copies a store path from.
@@ -22,40 +22,40 @@ _REQUIRE_CACHE_FETCH = "FLAKE_PINS_REQUIRE_CACHE_FETCH"
 # output at `<prefix>-<output>`.
 _OUT_LINK_PREFIX = "flake_pins/out-link"
 
-# Evaluates to the pinned store path of each output of the package for this
-# system. Fails if the pins are stale.
-_PINNED_PATHS_EXPR = """
-(import {pins_nix}).paths {{
-  pinsFile = {pins};
+# Evaluates to the store path of each output of the package for this system.
+# Fails if the store paths are stale.
+_STORE_PATHS_EXPR = """
+(import {fetch_paths_nix}).storePaths {{
+  fetchPathsFile = {fetch_paths_file};
   dir = {dir};
   package = {package};
 }}
 """
 
-def _pinned_paths(rctx, flake_dir):
-    """Returns the pinned store path of each output of the package.
+def _store_paths(rctx, flake_dir):
+    """Returns the store path of each output of the package.
 
     Args:
       rctx: The repository context.
       flake_dir: Directory of the flake, a path without symlinks.
 
     Returns:
-      A struct with a dict from output to pinned `store_paths`, and the
+      A struct with a dict from output to `store_paths`, and the
       `reason` it's empty, or `None`.
     """
-    pins = rctx.path("flake_pins/pins.json")
-    rctx.file(pins, rctx.attr.pins, executable = False)
-    rctx.watch(_PINS_NIX)
+    fetch_paths_file = rctx.path("flake_pins/fetch_paths.json")
+    rctx.file(fetch_paths_file, rctx.attr.fetch_paths, executable = False)
+    rctx.watch(_FETCH_PATHS_NIX)
     result = nix(rctx, [
         "eval",
         "--impure",
         "--json",
         "--expr",
-        _PINNED_PATHS_EXPR.format(
+        _STORE_PATHS_EXPR.format(
             dir = json.encode(str(flake_dir)),
+            fetch_paths_file = json.encode(str(fetch_paths_file)),
             package = json.encode(rctx.attr.package),
-            pins = json.encode(str(pins)),
-            pins_nix = json.encode(str(rctx.path(_PINS_NIX))),
+            fetch_paths_nix = json.encode(str(rctx.path(_FETCH_PATHS_NIX))),
         ),
     ])
     if result.return_code != 0:
@@ -67,7 +67,7 @@ def _fetch(rctx, *, store_path, out_link, verbose):
 
     Args:
       rctx: The repository context.
-      store_path: The pinned store path.
+      store_path: The store path.
       out_link: Path of the out link to create in the repository.
       verbose: Whether to print the output of `nix build`.
 
@@ -92,7 +92,7 @@ def _build(rctx, *, flake_dir, installable, reason, verbose):
       rctx: The repository context.
       flake_dir: Directory of the flake, a path without symlinks.
       installable: The output in the flake, e.g. `zlib^dev`.
-      reason: Why the pinned store path wasn't fetched.
+      reason: Why the store path wasn't fetched.
       verbose: Whether to print the reason and the output of `nix build`.
     """
     built = nix(
@@ -124,7 +124,7 @@ def _flake_package_impl(rctx):
     rctx.watch_tree(flake_dir)
 
     verbose = bool(rctx.getenv(_VERBOSE))
-    pinned = _pinned_paths(rctx, flake_dir)
+    recorded = _store_paths(rctx, flake_dir)
     for output in rctx.attr.outputs:
         installable = "{}^{}".format(rctx.attr.package, output)
 
@@ -134,12 +134,12 @@ def _flake_package_impl(rctx):
         if output != "out":
             out_link += "-" + output
 
-        if pinned.reason:
-            reason = pinned.reason
-        elif output in pinned.store_paths:
+        if recorded.reason:
+            reason = recorded.reason
+        elif output in recorded.store_paths:
             reason = _fetch(
                 rctx,
-                store_path = pinned.store_paths[output],
+                store_path = recorded.store_paths[output],
                 out_link = out_link,
                 verbose = verbose,
             )
@@ -147,12 +147,12 @@ def _flake_package_impl(rctx):
             fail("package {} has no output {}, only {}".format(
                 rctx.attr.package,
                 output,
-                ", ".join(sorted(pinned.store_paths)),
+                ", ".join(sorted(recorded.store_paths)),
             ))
 
         if reason:
             if rctx.getenv(_REQUIRE_CACHE_FETCH):
-                fail("unable to find a pinned store path of {} in a binary cache: {}".format(
+                fail("unable to find the store path of {} in a binary cache: {}".format(
                     installable,
                     reason,
                 ))
@@ -180,6 +180,11 @@ flake_package = repository_rule(
     implementation = _flake_package_impl,
     attrs = {
         "build_file_content": attr.string(mandatory = True),
+        "fetch_paths": attr.string(
+            mandatory = True,
+            doc = "JSON of the NAR hash of the flake directory and the store " +
+                  "paths of the package for each system",
+        ),
         "flake_file": attr.label(
             mandatory = True,
             doc = "`flake.nix` of the flake",
@@ -197,14 +202,9 @@ flake_package = repository_rule(
             mandatory = True,
             doc = "Name of the package in the `packages` output of the flake",
         ),
-        "pins": attr.string(
-            mandatory = True,
-            doc = "JSON of the NAR hash of the flake directory and the store " +
-                  "paths of the package for each system",
-        ),
     },
     doc = (
-        "Symlinks the outputs of a flake package, fetching their pinned " +
-        "store paths from a binary cache or building them from the flake"
+        "Symlinks the outputs of a flake package, fetching their store " +
+        "paths from a binary cache or building them from the flake"
     ),
 )
