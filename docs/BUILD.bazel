@@ -1,0 +1,33 @@
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("@stardoc//stardoc:stardoc.bzl", "stardoc")
+
+DOCS = {
+    "bazel_wrapper": "//:bazel_wrapper",
+    "extensions/bazel_wrapper": "//extensions:bazel_wrapper",
+    "extensions/nix_packages": "//extensions:nix_packages",
+}
+
+[
+    stardoc(
+        name = name + "_docs",
+        out = name + "_generated.md",
+        input = library + ".bzl",
+        deps = [library],
+    )
+    for name, library in DOCS.items()
+]
+
+sh_binary(
+    name = "update",
+    srcs = ["update.bash"],
+    args = ["$(rootpath {}_generated.md)".format(name) for name in DOCS],
+    data = [name + "_generated.md" for name in DOCS],
+)
+
+sh_test(
+    name = "docs_test",
+    srcs = ["docs_test.bash"],
+    args = ["$(rootpath {}_generated.md)".format(name) for name in DOCS],
+    data = [name + "_generated.md" for name in DOCS] + [name + ".md" for name in DOCS],
+)

@@ -1,0 +1,26 @@
+load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
+
+exports_files(
+    [
+        "bazel_wrapper.bzl",
+        "nix_packages.bzl",
+    ],
+    visibility = ["//docs:__pkg__"],
+)
+
+bzl_library(
+    name = "bazel_wrapper",
+    srcs = ["bazel_wrapper.bzl"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//private",
+        "@bazel_skylib//lib:paths",
+    ],
+)
+
+bzl_library(
+    name = "nix_packages",
+    srcs = ["nix_packages.bzl"],
+    visibility = ["//visibility:public"],
+    deps = ["//private"],
+)

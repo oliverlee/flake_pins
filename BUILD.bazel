@@ -1,4 +1,21 @@
+load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
+
+exports_files(
+    ["bazel_wrapper.bzl"],
+    visibility = ["//docs:__pkg__"],
+)
+
 exports_files(
     ["MODULE.bazel"],
     visibility = ["//test/minimum_versions:__pkg__"],
+)
+
+bzl_library(
+    name = "bazel_wrapper",
+    srcs = ["bazel_wrapper.bzl"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//private",
+        "@rules_shell//shell:rules_bzl",
+    ],
 )

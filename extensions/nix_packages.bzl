@@ -1,4 +1,152 @@
-"""Module extension that fetches Nix flake packages from their store paths."""
+"""Module extension that provides the packages of a Nix flake as repositories.
+
+`MODULE.bazel`:
+
+```starlark
+nix_packages = use_extension("@skyflake//extensions:nix_packages.bzl", "nix_packages")
+nix_packages.flake(
+    name = "nixpkgs",
+    flake_file = "//tools:nix/flake.nix",
+)
+nix_packages.package(
+    name = "hello",
+    binaries = ["hello"],
+    flake = "nixpkgs",
+)
+use_repo(nix_packages, "nixpkgs")
+```
+
+`tools/nix/flake.nix`:
+
+```nix
+{
+  inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+
+  outputs =
+    { nixpkgs, ... }:
+    let
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "aarch64-darwin"
+      ];
+    in
+    {
+      packages = nixpkgs.lib.genAttrs systems (system: {
+        inherit (nixpkgs.legacyPackages.${system}) hello zlib;
+      });
+    };
+}
+```
+
+`@nixpkgs` is the hub repository of the flake, and `@nixpkgs//hello` is a
+`native_binary` of `bin/hello` in the `hello` package of the flake. Each package
+is a repository of its own, fetched only when one of its targets is used. The
+hub repository aliases its targets with [`alias`].
+
+Every file in the flake directory, e.g. a `BUILD.bazel` file next to
+`flake.nix`, is part of the flake. Every package must evaluate for every system
+listed by the flake.
+
+The name of a flake is the name of its hub repository and must be unique across
+the modules that use the extension. A module can give its repositories their own
+namespace with `use_extension(..., isolate = True)` and
+`--experimental_isolated_extension_usages`.
+
+## Outputs
+
+nixpkgs splits most libraries into several outputs, e.g. headers in `dev` and
+shared libraries in `out`. Like `nix build`, the contents of `out` are at the
+repository root, and every other output is a directory named after it.
+
+## Custom targets
+
+For targets other than binaries, e.g. libraries, specify the `BUILD` file
+content of a package with `build_file_content`, and list the targets for the
+hub repository to alias in `targets`. To load rulesets in `build_file_content`,
+e.g. `rules_cc`, inject them into the extension with [`inject_repo`]. Only the
+root module can use `inject_repo`.
+
+```starlark
+nix_packages.package(
+    name = "zlib",
+    build_file_content = \"\"\"
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+cc_library(
+    name = "zlib",
+    srcs = glob(["lib/libz.*"]),
+    hdrs = glob(["dev/include/*.h"]),
+    includes = ["dev/include"],
+    visibility = ["//visibility:public"],
+)
+\"\"\",
+    flake = "nixpkgs",
+    outputs = [
+        "out",
+        "dev",
+    ],
+    targets = ["zlib"],
+)
+inject_repo(nix_packages, "rules_cc")
+```
+
+`@nixpkgs//zlib` is the `cc_library`.
+
+## Repository names
+
+`repo_name` names the repository of a package for `use_repo`. The hub
+repository still aliases `targets`, which may then be empty. Like the name of a
+flake, `repo_name` must be unique across the modules that use the extension.
+
+```starlark
+nix_packages.package(
+    name = "zlib",
+    build_file_content = ...,  # same as above
+    flake = "nixpkgs",
+    outputs = [
+        "out",
+        "dev",
+    ],
+    repo_name = "zlib",
+)
+use_repo(nix_packages, "zlib")
+```
+
+`@zlib` is the `cc_library`.
+
+## Lockfile
+
+The extension evaluates the flake ahead of time and saves the store path of each
+package for each system in `MODULE.bazel.lock`. Builds on other machines fetch
+the saved store paths without evaluating the flake. If the store paths are
+missing, e.g. without a lockfile, or stale after a change to the flake
+directory, the extension evaluates the flake again. With
+`--lockfile_mode=update`, the default, Bazel saves the new store paths in the
+lockfile. With `--lockfile_mode=error`, e.g. in CI, Bazel fails instead.
+
+A repository builds its package from the flake if the store paths are stale or
+can't be fetched from a binary cache.
+
+## Requirements
+
+- `nix` must be on the `PATH`, with the `nix-command` and `flakes` features.
+- Remote execution requires the store paths on the executors. Nix executables
+  load other store paths, e.g. glibc. These store paths aren't inputs of the
+  actions.
+
+## Environment variables
+
+- With `--repo_env=SKYFLAKE_VERBOSE=1`, each repository prints whether it
+  fetches or builds each output, e.g. the binary cache that Nix copies a store
+  path from, or why the store path can't be fetched.
+- With `--repo_env=SKYFLAKE_REQUIRE_CACHE_FETCH=1`, a repository fails
+  instead of building an output from the flake, e.g. to require in CI that
+  every output is fetched from a binary cache.
+
+[`alias`]: https://bazel.build/reference/be/general#alias
+[`inject_repo`]: https://bazel.build/rules/lib/globals/module#inject_repo
+"""
 
 load("//private:fetch_paths.bzl", "extension_metadata", "fetch_paths_of")
 load("//private:flake_dir.bzl", "flake_dir")

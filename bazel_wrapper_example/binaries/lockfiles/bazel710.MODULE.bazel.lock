@@ -14,7 +14,7 @@
   },
   "localOverrideHashes": {
     "bazel_tools": "1ae69322ac3823527337acf02016e8ee95813d8d356f47060255b8956fa642f0",
-    "skyflake": "97fe2a3fbe7ea01c3bb47b300a47d3b36f1343ac885001cf4e05152b2ba9e1e5"
+    "skyflake": "6d7d1b6d854e43dfab8290f666bb380284c5a3e3ea7c6d5af7e1e1cf991d185f"
   },
   "moduleDepGraph": {
     "<root>": {
@@ -80,7 +80,7 @@
           "usingModule": "skyflake@_",
           "location": {
             "file": "@@skyflake~//:MODULE.bazel",
-            "line": 73,
+            "line": 78,
             "column": 30
           },
           "imports": {
@@ -3437,7 +3437,7 @@
     },
     "@@skyflake~//extensions:bazel_wrapper.bzl%bazel_wrapper": {
       "general": {
-        "bzlTransitiveDigest": "e0OmiTF7e4EIJLt/Ww/NAVloOIXGlOebJMZDGUi1BwE=",
+        "bzlTransitiveDigest": "s6Ql03LyuO5urXDXbcVqMD5dNuAw2ClRUStaEiWQXME=",
         "recordedFileInputs": {
           "@@//tools/bazel_wrapper/flake.lock": "9f1e6b57b5d023c108c9ffca8befcb3c7397f170e3830c188ff6a0666cef1e40",
           "@@skyflake~//private/fetch_paths.nix": "1a7d772fb4f763648faa49c96ac2565db658ec9c770a3fcc0debde970a36edf6",
