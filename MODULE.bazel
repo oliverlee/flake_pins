@@ -28,6 +28,11 @@ bazel_dep(
     version = "2.5.2",
     dev_dependency = True,
 )
+bazel_dep(
+    name = "stardoc",
+    version = "0.8.0",
+    dev_dependency = True,
+)
 
 # On macOS, the interpreter repo of `rules_python` 2.5.2 runs
 # `install_name_tool`, which is not included in the PATH set by `tools/bazel`.

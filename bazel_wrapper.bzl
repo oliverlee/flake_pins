@@ -1,4 +1,22 @@
-"""Macro that keeps `tools/bazel` up to date."""
+"""Macro that keeps `tools/bazel` up to date.
+
+`tools/BUILD.bazel`:
+
+```starlark
+load("@skyflake//:bazel_wrapper.bzl", "bazel_wrapper")
+
+bazel_wrapper(name = "bazel_wrapper")
+```
+
+`.bazelrc`:
+
+```
+import %workspace%/.skyflake/bazelrc
+```
+
+Run `bazelisk run //tools:bazel_wrapper.update` before adding the `import`.
+Bazel fails if `.skyflake/bazelrc` doesn't exist.
+"""
 
 load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")

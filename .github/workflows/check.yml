@@ -86,9 +86,9 @@ jobs:
       with:
         buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
 
-    - name: check tools
+    - name: test everything else
       run: |
-        bazelisk test //tools/...
+        bazelisk test -- //... -//test/...
 
   # https://emmer.dev/blog/skippable-github-status-checks-aren-t-really-required/
   # https://github.com/marketplace/actions/alls-green
