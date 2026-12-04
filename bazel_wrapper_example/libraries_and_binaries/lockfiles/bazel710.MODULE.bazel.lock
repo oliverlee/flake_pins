@@ -1362,7 +1362,7 @@
     },
     "@@flake_pins~//extensions:bazel_wrapper.bzl%bazel_wrapper": {
       "general": {
-        "bzlTransitiveDigest": "yYVIB4I7G83u/+0fycFVd4Sa6tZLkZF2gdqrfWlyxoE=",
+        "bzlTransitiveDigest": "tvSYPZ2O4dp5oMBmK07zRY9tf9W+4Dr7eCqBtJXLq0Q=",
         "recordedFileInputs": {
           "@@flake_pins~//private/pins.nix": "ec7de7a0e19cfba44f95b30e99150ddfbddf3d4112c082845b8c7aca38fd6a66",
           "@@//tools/bazel_wrapper/flake.lock": "9f1e6b57b5d023c108c9ffca8befcb3c7397f170e3830c188ff6a0666cef1e40",

@@ -157,9 +157,9 @@ import %workspace%/.flake_pins/bazelrc
 `bazel_wrapper` declares two targets, `bazel_wrapper.update` and
 `bazel_wrapper.test`.
 
-`bazelisk run //tools:bazel_wrapper.update` writes `tools/bazel` with the pins
-of the flake. This needs to be done before adding the `import`, Bazel will fail
-if `.flake_pins/bazelrc` doesn't (yet) exist.
+`bazelisk run //tools:bazel_wrapper.update` writes `tools/bazel`. This needs to
+be done before adding the `import`, Bazel will fail if `.flake_pins/bazelrc`
+doesn't (yet) exist.
 
 `//tools:bazel_wrapper.test` fails if `tools/bazel` is stale or Bazel doesn't
 use the options in `.flake_pins/bazelrc`.
