@@ -4,10 +4,6 @@ load(":nix.bzl", "last_line", "nix", "nix_config_options")
 
 visibility("//...")
 
-# Building a package that isn't cached can take longer than the 10 minute
-# default timeout of `repository_ctx.execute`.
-_BUILD_TIMEOUT_SECONDS = 30 * 60
-
 _FETCH_PATHS_NIX = Label("//private:fetch_paths.nix")
 
 # `--repo_env=SKYFLAKE_VERBOSE=1` prints whether each output is fetched or
@@ -77,9 +73,15 @@ def _fetch(rctx, *, store_path, out_link, verbose):
     fetched = nix(
         rctx,
         ["build", "--out-link", out_link, store_path] + nix_config_options(rctx.attr.nix_config),
+        timeout = rctx.attr.fetch_timeout,
     )
     if fetched.return_code != 0:
-        return last_line(fetched.stderr)
+        # The stderr may be empty, e.g. after a timeout. An empty reason would
+        # skip the build.
+        return last_line(fetched.stderr) or "`nix build` exited with code {} (fetch timeout {} s)".format(
+            fetched.return_code,
+            rctx.attr.fetch_timeout,
+        )
     if verbose:
         # buildifier: disable=print
         print("fetched {}:\n{}".format(store_path, fetched.stderr))
@@ -103,10 +105,14 @@ def _build(rctx, *, flake_dir, installable, reason, verbose):
             _OUT_LINK_PREFIX,
             "path:{}#{}".format(flake_dir, installable),
         ] + nix_config_options(rctx.attr.nix_config),
-        timeout = _BUILD_TIMEOUT_SECONDS,
+        timeout = rctx.attr.build_timeout,
     )
     if built.return_code != 0:
-        fail("failed to build {}:\n{}".format(installable, built.stderr))
+        fail("failed to build {} (build timeout {} s):\n{}".format(
+            installable,
+            rctx.attr.build_timeout,
+            built.stderr,
+        ))
     if verbose:
         # buildifier: disable=print
         print("built {} from the flake: {}\n{}".format(
@@ -180,10 +186,18 @@ flake_package = repository_rule(
     implementation = _flake_package_impl,
     attrs = {
         "build_file_content": attr.string(mandatory = True),
+        "build_timeout": attr.int(
+            mandatory = True,
+            doc = "Timeout in seconds of `nix build` from the flake",
+        ),
         "fetch_paths": attr.string(
             mandatory = True,
             doc = "JSON of the NAR hash of the flake directory and the store " +
                   "paths of the package for each system",
+        ),
+        "fetch_timeout": attr.int(
+            mandatory = True,
+            doc = "Timeout in seconds of `nix build` of a store path",
         ),
         "flake_file": attr.label(
             mandatory = True,

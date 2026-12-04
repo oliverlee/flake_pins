@@ -12,6 +12,14 @@ _flake = tag_class(
             doc = "Name of the hub repository of the flake, which `package` " +
                   "tags of this module also use for the flake",
         ),
+        "build_timeout": attr.int(
+            default = 30 * 60,
+            doc = "Timeout in seconds to build an output from the flake",
+        ),
+        "fetch_timeout": attr.int(
+            default = 10 * 60,
+            doc = "Timeout in seconds to fetch an output from a binary cache",
+        ),
         "flake_file": attr.label(
             mandatory = True,
             doc = "`flake.nix` of the flake. Every file in its directory " +
@@ -224,7 +232,9 @@ def _nix_packages_impl(mctx):
             flake_package(
                 name = repo,
                 build_file_content = _build_file_content(package),
+                build_timeout = flake.tag.build_timeout,
                 fetch_paths = json.encode(_package_fetch_paths(flake.fetch_paths, flake_package_name)),
+                fetch_timeout = flake.tag.fetch_timeout,
                 flake_file = flake.tag.flake_file,
                 nix_config = flake.tag.nix_config,
                 outputs = package.outputs,
