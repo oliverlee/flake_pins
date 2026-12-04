@@ -1,5 +1,5 @@
 {
-  description = "packages for the package tests of flake_pins";
+  description = "packages for the package tests of skyflake";
 
   outputs =
     { self }:
@@ -32,10 +32,10 @@
             # `package.bash` writes the name of the test to `name`, and
             # `check.yml` pushes this package for each `fetch_cached` test to
             # oliverlee.cachix.org.
-            cached = package "flake-pins-cached" (builtins.readFile ./name) system;
+            cached = package "skyflake-cached" (builtins.readFile ./name) system;
             # `package.bash` writes the time to `timestamp`, so no cache has
             # this package.
-            build-test = package "flake-pins-build-test" (builtins.readFile ./timestamp) system;
+            build-test = package "skyflake-build-test" (builtins.readFile ./timestamp) system;
           };
         }) systems
       );

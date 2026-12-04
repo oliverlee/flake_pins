@@ -7,7 +7,7 @@ import %workspace%/tools/local_config/local_config.bazelrc
 
 # The autodetected C++ toolchain of `multiple_outputs/` uses the system
 # compiler, but that's excluded by the PATH set by `tools/bazel` of
-# `flake_pins`. The integration tests inherit that PATH. `-B` tells `gcc` where
+# `skyflake`. The integration tests inherit that PATH. `-B` tells `gcc` where
 # to find `as` and `ld`.
 common:local_toolchain_linux --repo_env=AR=/usr/bin/ar
 common:local_toolchain_linux --repo_env=CC=/usr/bin/cc

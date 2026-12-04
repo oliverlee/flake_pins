@@ -467,7 +467,7 @@
     }
   },
   "facts": {
-    "@@flake_pins+//extensions:bazel_wrapper.bzl%bazel_wrapper": {
+    "@@skyflake+//extensions:bazel_wrapper.bzl%bazel_wrapper": {
       "sha256-e8qxGONnQBIgiN07TawgRhpa4pZbBRmaRjd0Desb/mc=": {
         "hash": "sha256-e8qxGONnQBIgiN07TawgRhpa4pZbBRmaRjd0Desb/mc=",
         "store_paths": {

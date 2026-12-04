@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# Runs `bazel test` in the flake_pins example with the minimum Bazel version.
-# The dependencies of `flake_pins` at the versions in its 'MODULE.bazel', from
+# Runs `bazel test` in the nix_packages example with the minimum Bazel version.
+# The dependencies of `skyflake` at the versions in its 'MODULE.bazel', from
 # '$DEPS_FILE', replace the `bazel_dep`s in 'MODULE.bazel' of the example. Fails
-# if a dependency resolves above the version that `flake_pins` requests.
+# if a dependency resolves above the version that `skyflake` requests.
 
 set -euo pipefail
 
@@ -13,11 +13,11 @@ set -euo pipefail
   < MODULE.bazel > MODULE.bazel.new || (($? == 3))
 {
   cat MODULE.bazel.new "$RUNFILES_DIR/$DEPS_FILE"
-  echo 'bazel_dep(name = "flake_pins")'
+  echo 'bazel_dep(name = "skyflake")'
 } > MODULE.bazel
 rm MODULE.bazel.new
 
-# `multiple_outputs/` loads `rules_cc`, which `flake_pins` doesn't depend on.
+# `multiple_outputs/` loads `rules_cc`, which `skyflake` doesn't depend on.
 exec "$BIT_BAZEL_BINARY" test \
   --config=bazel7 \
   --lockfile_mode=off \

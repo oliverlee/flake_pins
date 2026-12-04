@@ -1,4 +1,4 @@
-# flake_pins
+# skyflake
 
 A Bazel module extension that provides the packages of a Nix flake as
 repositories. It fetches each package from its store path in a binary cache,
@@ -7,18 +7,19 @@ its store path is stale or can't be fetched.
 
 Evaluating a flake that uses nixpkgs first fetches the nixpkgs source, which
 takes 10-20 s on a fresh machine such as a CI runner. [`rules_nixpkgs`]
-evaluates nixpkgs for every package. `flake_pins` records the store path of each
-package for each system in `MODULE.bazel.lock`, and evaluates the flake only
-after a file in the flake directory changes. [Devbox] uses the same approach.
+evaluates nixpkgs for every package. `skyflake` records the store path of
+each package for each system in `MODULE.bazel.lock`, and evaluates the flake
+only after a file in the flake directory changes. [Devbox] uses the same
+approach.
 
 ## Usage
 
 `MODULE.bazel`:
 
 ```starlark
-bazel_dep(name = "flake_pins", version = "...")
+bazel_dep(name = "skyflake", version = "...")
 
-nix_packages = use_extension("@flake_pins//extensions:nix_packages.bzl", "nix_packages")
+nix_packages = use_extension("@skyflake//extensions:nix_packages.bzl", "nix_packages")
 nix_packages.flake(
     name = "nixpkgs",
     flake_file = "//tools:nix/flake.nix",
@@ -88,14 +89,14 @@ store paths with the repositories that the extension generates.
 
 ## Bazel wrapper
 
-`flake_pins` can generate a [`tools/bazel`] script to run Bazel in a hermetic
+`skyflake` can generate a [`tools/bazel`] script to run Bazel in a hermetic
 environment from a flake. Note that `--incompatible_strict_action_env` isn't
 hermetic: it sets the `PATH` of actions to a hard-coded value, e.g.
 `/bin:/usr/bin:/usr/local/bin` on macOS. The tools in those directories, e.g.
 `/bin/bash`, can differ between machines.
 
 `tools/bazel` sets the `PATH` of Bazel to `bin/` of a package of the flake, e.g.
-a [`buildEnv`], and writes `.flake_pins/bazelrc`. The rc sets the same `PATH`
+a [`buildEnv`], and writes `.skyflake/bazelrc`. The rc sets the same `PATH`
 for actions, tests, and repository rules, ensuring `PATH` is the same on every
 machine of a system. Optionally, the rc sets the shell executable to the `bash`
 on that `PATH`. Like the repositories of `nix_packages.package`, the script
@@ -108,7 +109,7 @@ The flake used by `bazel_wrapper.flake` should *differ*  from a flake used by `n
 
 ```starlark
 bazel_wrapper = use_extension(
-    "@flake_pins//extensions:bazel_wrapper.bzl",
+    "@skyflake//extensions:bazel_wrapper.bzl",
     "bazel_wrapper",
     dev_dependency = True,
 )
@@ -143,7 +144,7 @@ bazel_wrapper.flake(
 `tools/BUILD.bazel`:
 
 ```starlark
-load("@flake_pins//:bazel_wrapper.bzl", "bazel_wrapper")
+load("@skyflake//:bazel_wrapper.bzl", "bazel_wrapper")
 
 bazel_wrapper(name = "bazel_wrapper")
 ```
@@ -151,18 +152,18 @@ bazel_wrapper(name = "bazel_wrapper")
 `.bazelrc`:
 
 ```
-import %workspace%/.flake_pins/bazelrc
+import %workspace%/.skyflake/bazelrc
 ```
 
 `bazel_wrapper` declares two targets, `bazel_wrapper.update` and
 `bazel_wrapper.test`.
 
 `bazelisk run //tools:bazel_wrapper.update` writes `tools/bazel`. This needs to
-be done before adding the `import`, Bazel will fail if `.flake_pins/bazelrc`
+be done before adding the `import`, Bazel will fail if `.skyflake/bazelrc`
 doesn't (yet) exist.
 
 `//tools:bazel_wrapper.test` fails if `tools/bazel` is stale or Bazel doesn't
-use the options in `.flake_pins/bazelrc`.
+use the options in `.skyflake/bazelrc`.
 
 - `bin/` of `package` (`default` by default) is the `PATH`. The `PATH` must
   include every tool that Bazel, its actions, and its repository rules use, e.g.
@@ -173,8 +174,8 @@ use the options in `.flake_pins/bazelrc`.
   `bin/bash` in that package as its shell executable. 
 - If `ld_library_path` is set to `true`, `lib/` of `package` is the
   `LD_LIBRARY_PATH` of actions and repository rules.
-- `tools/bazel` writes `.flake_pins/` which contains a `bazelrc` and symlinks to
-  the store paths of the packages. Add `.flake_pins/` to `.gitignore`, and to
+- `tools/bazel` writes `.skyflake/` which contains a `bazelrc` and symlinks
+  to the store paths of the packages. Add `.skyflake/` to `.gitignore`, and to
   `.bazelignore` to keep `//...` from following the symlinks into `/nix/store`.
 
 ## Details
@@ -192,10 +193,10 @@ use the options in `.flake_pins/bazelrc`.
 - Remote execution requires the store paths on the executors. Nix executables
   load other store paths, e.g. glibc. These store paths aren't inputs of the
   actions.
-- With `--repo_env=FLAKE_PINS_VERBOSE=1`, each repository prints whether it
+- With `--repo_env=SKYFLAKE_VERBOSE=1`, each repository prints whether it
   fetches or builds each output, e.g. the binary cache that Nix copies a store
   path from, or why the store path can't be fetched.
-- With `--repo_env=FLAKE_PINS_REQUIRE_CACHE_FETCH=1`, a repository fails
+- With `--repo_env=SKYFLAKE_REQUIRE_CACHE_FETCH=1`, a repository fails
   instead of building an output from the flake, e.g. to require in CI that
   every output is fetched from a binary cache.
 

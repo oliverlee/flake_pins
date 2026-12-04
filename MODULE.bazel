@@ -1,5 +1,5 @@
 module(
-    name = "flake_pins",
+    name = "skyflake",
     version = "0.0.0",
     bazel_compatibility = [">=7.1.0"],
 )
@@ -71,7 +71,7 @@ single_version_override(
 
 # `bazel_wrapper.bzl` refers to the generated `tools/bazel` of the root module.
 bazel_wrapper = use_extension("//extensions:bazel_wrapper.bzl", "bazel_wrapper")
-use_repo(bazel_wrapper, "flake_pins_bazel_wrapper")
+use_repo(bazel_wrapper, "skyflake_bazel_wrapper")
 
 nix_packages = use_extension(
     "//extensions:nix_packages.bzl",

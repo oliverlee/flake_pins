@@ -1,5 +1,5 @@
 {
-  description = "packages for the flake_pins example";
+  description = "packages for the nix_packages example";
 
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
 

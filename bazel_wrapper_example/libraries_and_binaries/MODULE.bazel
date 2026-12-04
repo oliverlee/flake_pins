@@ -1,8 +1,8 @@
 module(name = "bazel_wrapper_libraries_and_binaries_example")
 
-bazel_dep(name = "flake_pins")
+bazel_dep(name = "skyflake")
 local_path_override(
-    module_name = "flake_pins",
+    module_name = "skyflake",
     path = "../..",
 )
 
@@ -17,7 +17,7 @@ bazel_dep(
 
 # generates `tools/bazel`
 bazel_wrapper = use_extension(
-    "@flake_pins//extensions:bazel_wrapper.bzl",
+    "@skyflake//extensions:bazel_wrapper.bzl",
     "bazel_wrapper",
     dev_dependency = True,
 )

@@ -2682,9 +2682,9 @@
     }
   },
   "facts": {
-    "@@flake_pins+//extensions:nix_packages.bzl%nix_packages": {
-      "sha256-UAFT/M2gGt2O+fyvQosbuY8N8fZv/T9h/5VJeljm5l8=": {
-        "hash": "sha256-UAFT/M2gGt2O+fyvQosbuY8N8fZv/T9h/5VJeljm5l8=",
+    "@@skyflake+//extensions:nix_packages.bzl%nix_packages": {
+      "sha256-ICELZZL+V1X0zNBeV8wnmlU8SKkTHUGmWUGeOJCgXbA=": {
+        "hash": "sha256-ICELZZL+V1X0zNBeV8wnmlU8SKkTHUGmWUGeOJCgXbA=",
         "store_paths": {
           "aarch64-darwin": {
             "diffutils": {

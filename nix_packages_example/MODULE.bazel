@@ -1,8 +1,8 @@
 module(name = "nix_packages_example")
 
-bazel_dep(name = "flake_pins")
+bazel_dep(name = "skyflake")
 local_path_override(
-    module_name = "flake_pins",
+    module_name = "skyflake",
     path = "..",
 )
 
@@ -15,7 +15,7 @@ bazel_dep(
     version = "0.2.0",
 )
 
-nix_packages = use_extension("@flake_pins//extensions:nix_packages.bzl", "nix_packages")
+nix_packages = use_extension("@skyflake//extensions:nix_packages.bzl", "nix_packages")
 nix_packages.flake(
     name = "nixpkgs",
     flake_file = "//tools:nix/flake.nix",
