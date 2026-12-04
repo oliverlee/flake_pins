@@ -90,7 +90,7 @@ EXAMPLES = [
         "name": "bazel_wrapper_binaries_example",
         "versions": [
             "7.1.0",
-            "8.x",
+            "pinned",
             "9.x",
         ],
     },

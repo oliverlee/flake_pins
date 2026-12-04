@@ -19,8 +19,4 @@ common:local_toolchain_macos --repo_env=LIBTOOL=/usr/bin/libtool
 common:linux --config=local_toolchain_linux
 common:macos --config=local_toolchain_macos
 
-# The integration tests check the lockfiles in `lockfiles/`, one per version of
-# Bazel. `MODULE.bazel.lock` isn't tracked.
-common --lockfile_mode=update
-
 try-import %workspace%/user.bazelrc
