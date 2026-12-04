@@ -3470,7 +3470,7 @@
     },
     "@@skyflake~//extensions:nix_packages.bzl%nix_packages": {
       "general": {
-        "bzlTransitiveDigest": "KUSkOLQdickSZGNA3ER4B9QhcXxr8jymsyQCgdw27KY=",
+        "bzlTransitiveDigest": "NVbxhGHqkeTk0IOfR6UIaLnCnNPw+3Fd59j5ai8M5WY=",
         "recordedFileInputs": {
           "@@//tools/nix/packages.nix": "a5e703f6d918e5f1aaf1aa070d8c48792c7c3aac92995b1091d0422d590f6dff",
           "@@//tools/nix/flake.nix": "363c01755d17e52993733bf6ae38119fb54fbeec649da1670c33a528dd652d49",
@@ -3487,7 +3487,9 @@
             "ruleClassName": "flake_package",
             "attributes": {
               "build_file_content": "\nload(\"@rules_cc//cc:cc_library.bzl\", \"cc_library\")\n\ncc_library(\n    name = \"zlib\",\n    srcs = glob([\"lib/libz.*\"]),\n    hdrs = glob([\"dev/include/*.h\"]),\n    includes = [\"dev/include\"],\n    visibility = [\"//visibility:public\"],\n)\n",
+              "build_timeout": 1800,
               "fetch_paths": "{\"hash\":\"sha256-ICELZZL+V1X0zNBeV8wnmlU8SKkTHUGmWUGeOJCgXbA=\",\"store_paths\":{\"aarch64-darwin\":{\"zlib\":{\"dev\":\"/nix/store/kzs7cp1w0sbjg58yf7wy57hzzvhm7ics-zlib-1.3.2-dev\",\"out\":\"/nix/store/hrja958ys5zl7csrf9x8k63qxrnv7z90-zlib-1.3.2\",\"static\":\"/nix/store/dx1gdkikh5pdl12wxycig503byvca11n-zlib-1.3.2-static\"}},\"aarch64-linux\":{\"zlib\":{\"dev\":\"/nix/store/921i8a7s581b7axc6i3awlxqhvkrbbs9-zlib-1.3.2-dev\",\"out\":\"/nix/store/j2igg15rnd1jdsbyjkqajjy48fqhfxn6-zlib-1.3.2\",\"static\":\"/nix/store/ll5x05g3rl2fff2mr7061l4jaf1v2k03-zlib-1.3.2-static\"}},\"x86_64-linux\":{\"zlib\":{\"dev\":\"/nix/store/ssqngilym71i37kf95y5ziczrmc4kwss-zlib-1.3.2-dev\",\"out\":\"/nix/store/z40ci0k5kkb1b9w7hb3lnabr8h6dmjsj-zlib-1.3.2\",\"static\":\"/nix/store/paid7z3isnfg9kpal3w0y93v2xj6cpbw-zlib-1.3.2-static\"}}}}",
+              "fetch_timeout": 600,
               "flake_file": "@@//tools:nix/flake.nix",
               "nix_config": {},
               "outputs": [
@@ -3502,7 +3504,9 @@
             "ruleClassName": "flake_package",
             "attributes": {
               "build_file_content": "load(\"@bazel_skylib//rules:native_binary.bzl\", \"native_binary\")\nnative_binary(\n    name = \"hello\",\n    src = \"bin/hello\",\n    out = \"hello\",\n    visibility = [\"//visibility:public\"],\n)\n            ",
+              "build_timeout": 1800,
               "fetch_paths": "{\"hash\":\"sha256-ICELZZL+V1X0zNBeV8wnmlU8SKkTHUGmWUGeOJCgXbA=\",\"store_paths\":{\"aarch64-darwin\":{\"hello\":{\"out\":\"/nix/store/39d1dayyys20hmc4mzliz43m8gnrj5bc-hello-2.12.3\"}},\"aarch64-linux\":{\"hello\":{\"out\":\"/nix/store/67xf635fy5p8pryn15rwfc5iz63gk0kx-hello-2.12.3\"}},\"x86_64-linux\":{\"hello\":{\"out\":\"/nix/store/vmg6xkpgylls4kmzd2di3w4886c34bwp-hello-2.12.3\"}}}}",
+              "fetch_timeout": 600,
               "flake_file": "@@//tools:nix/flake.nix",
               "nix_config": {},
               "outputs": [
@@ -3516,7 +3520,9 @@
             "ruleClassName": "flake_package",
             "attributes": {
               "build_file_content": "load(\"@bazel_skylib//rules:native_binary.bzl\", \"native_binary\")\nnative_binary(\n    name = \"cmp\",\n    src = \"bin/cmp\",\n    out = \"cmp\",\n    visibility = [\"//visibility:public\"],\n)\n            \nnative_binary(\n    name = \"diff\",\n    src = \"bin/diff\",\n    out = \"diff\",\n    visibility = [\"//visibility:public\"],\n)\n            ",
+              "build_timeout": 1800,
               "fetch_paths": "{\"hash\":\"sha256-ICELZZL+V1X0zNBeV8wnmlU8SKkTHUGmWUGeOJCgXbA=\",\"store_paths\":{\"aarch64-darwin\":{\"diffutils\":{\"info\":\"/nix/store/pjmkma4wlkgxq0vyphvla7ra9jridgm2-diffutils-3.12-info\",\"out\":\"/nix/store/mnyxxp6qsgavv4413fx6rg7jvqygk8q5-diffutils-3.12\"}},\"aarch64-linux\":{\"diffutils\":{\"info\":\"/nix/store/v5gn2l2rb273zj2yqg717iap5ihkl6da-diffutils-3.12-info\",\"out\":\"/nix/store/4pgvcqkkimlhv6p9vhnarjkr9rhrxpvn-diffutils-3.12\"}},\"x86_64-linux\":{\"diffutils\":{\"info\":\"/nix/store/xaql53d2zg83wqbgpw10g2yah6xsg456-diffutils-3.12-info\",\"out\":\"/nix/store/82v57x7crgk014ikixd9p0v3rxg1ixkn-diffutils-3.12\"}}}}",
+              "fetch_timeout": 600,
               "flake_file": "@@//tools:nix/flake.nix",
               "nix_config": {},
               "outputs": [
