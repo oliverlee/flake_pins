@@ -54,7 +54,7 @@ sh_binary(
         "BAZEL_WRAPPER_EXAMPLES": " ".join([
             example["dir"]
             for example in EXAMPLES
-            if example["dir"].startswith("bazel_wrapper_example/")
+            if example["dir"].startswith("example/bazel_wrapper/")
         ]),
     },
     tags = ["manual"],

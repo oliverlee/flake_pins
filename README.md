@@ -69,9 +69,12 @@ echo '.skyflake' >> .bazelignore
 - [`bazel_wrapper` extension][bazel_wrapper_extension]
 - [`bazel_wrapper` macro][bazel_wrapper]
 
+[`example/`] has a module for each extension.
+
 [^1]: Skipping the fetch of the nixpkgs source and the flake evaluation saves
     30-60 s for each flake input on a fresh machine such as a CI runner.
 
+[`example/`]: example
 [nix_packages]: docs/extensions/nix_packages.md
 [bazel_wrapper_extension]: docs/extensions/bazel_wrapper.md
 [bazel_wrapper]: docs/bazel_wrapper.md

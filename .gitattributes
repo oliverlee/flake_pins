@@ -8,7 +8,7 @@
 **/flake.lock linguist-generated
 
 tools/bazel linguist-generated
-bazel_wrapper_example/*/tools/bazel linguist-generated
+example/bazel_wrapper/*/tools/bazel linguist-generated
 
 *.bazel.tpl linguist-language=Starlark
 

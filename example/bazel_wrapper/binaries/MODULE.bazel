@@ -3,7 +3,7 @@ module(name = "bazel_wrapper_binaries_example")
 bazel_dep(name = "skyflake")
 local_path_override(
     module_name = "skyflake",
-    path = "../..",
+    path = "../../..",
 )
 
 bazel_dep(

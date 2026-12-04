@@ -1,5 +1,5 @@
-import %workspace%/../../tools/common.bazelrc
-import %workspace%/../../tools/remote-cache.bazelrc
+import %workspace%/../../../tools/common.bazelrc
+import %workspace%/../../../tools/remote-cache.bazelrc
 
 common --experimental_convenience_symlinks=ignore
 
@@ -7,13 +7,11 @@ import %workspace%/tools/local_config/local_config.bazelrc
 
 import %workspace%/.skyflake/bazelrc
 
-# The autodetected C++ toolchain of `ld_library_path/` uses the system compiler,
-# but that's excluded by the PATH set by `tools/bazel`. `-B` tells `gcc` where
-# to find `as` and `ld`.
+# Bazel 7 configures the autodetected C++ toolchain for `sh_binary`, e.g.
+# `//tools:bazel_wrapper.update`. The autodetected toolchain uses the system
+# compiler, but that's excluded by the PATH set by `tools/bazel`.
 common:local_toolchain_linux --repo_env=AR=/usr/bin/ar
 common:local_toolchain_linux --repo_env=CC=/usr/bin/cc
-common:local_toolchain_linux --copt=-B/usr/bin/
-common:local_toolchain_linux --linkopt=-B/usr/bin/
 
 common:local_toolchain_macos --repo_env=CC=/usr/bin/cc
 common:local_toolchain_macos --repo_env=LIBTOOL=/usr/bin/libtool

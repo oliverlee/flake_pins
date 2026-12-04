@@ -81,12 +81,12 @@ BAZEL_VERSIONS = [
 # each one
 EXAMPLES = [
     {
-        "dir": "nix_packages_example",
+        "dir": "example/nix_packages",
         "name": "nix_packages_example",
         "versions": [bazel["version"] for bazel in BAZEL_VERSIONS],
     },
     {
-        "dir": "bazel_wrapper_example/binaries",
+        "dir": "example/bazel_wrapper/binaries",
         "name": "bazel_wrapper_binaries_example",
         "versions": [
             "7.1.0",
@@ -95,7 +95,7 @@ EXAMPLES = [
         ],
     },
     {
-        "dir": "bazel_wrapper_example/libraries_and_binaries",
+        "dir": "example/bazel_wrapper/libraries_and_binaries",
         "name": "bazel_wrapper_libraries_and_binaries_example",
         "versions": [
             "7.1.0",

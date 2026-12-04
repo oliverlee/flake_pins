@@ -39,6 +39,8 @@ use_repo(nix_packages, "nixpkgs")
 }
 ```
 
+[`example/nix_packages`] is a module that uses the extension.
+
 `@nixpkgs` is the hub repository of the flake, and `@nixpkgs//hello` is a
 `native_binary` of `bin/hello` in the `hello` package of the flake. Each package
 is a repository of its own, fetched only when one of its targets is used. The
@@ -145,6 +147,7 @@ can't be fetched from a binary cache.
   every output is fetched from a binary cache.
 
 [`alias`]: https://bazel.build/reference/be/general#alias
+[`example/nix_packages`]: ../../example/nix_packages
 [`inject_repo`]: https://bazel.build/rules/lib/globals/module#inject_repo
 """
 

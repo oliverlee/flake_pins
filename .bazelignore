@@ -1,3 +1,2 @@
-bazel_wrapper_example
-nix_packages_example
+example
 .skyflake
