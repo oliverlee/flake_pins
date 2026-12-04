@@ -1,0 +1,57 @@
+load("@buildifier_prebuilt//:rules.bzl", "buildifier")
+load("@rules_multirun//:defs.bzl", "command", "multirun")
+
+buildifier(
+    name = "buildifier.check",
+    exclude_patterns = ["./.git/*"],
+    lint_mode = "warn",
+    mode = "check",
+)
+
+buildifier(
+    name = "buildifier",
+    exclude_patterns = ["./.git/*"],
+    lint_mode = "fix",
+    mode = "fix",
+)
+
+command(
+    name = "nixfmt.check",
+    arguments = [
+        "--ci",
+        "--tree-root",
+        ".",
+    ],
+    command = "@nixpkgs//nixfmt-tree:treefmt",
+    run_from_workspace_root = True,
+    tags = ["manual"],
+)
+
+command(
+    name = "nixfmt",
+    arguments = [
+        "--tree-root",
+        ".",
+    ],
+    command = "@nixpkgs//nixfmt-tree:treefmt",
+    run_from_workspace_root = True,
+    tags = ["manual"],
+)
+
+multirun(
+    name = "check",
+    commands = [
+        ":buildifier.check",
+        ":nixfmt.check",
+    ],
+    tags = ["manual"],
+)
+
+multirun(
+    name = "format",
+    commands = [
+        ":buildifier",
+        ":nixfmt",
+    ],
+    tags = ["manual"],
+)
