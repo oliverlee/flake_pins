@@ -54,7 +54,8 @@ bazel_wrapper.flake(
 ```
 
 The [`bazel_wrapper`][bazel_wrapper] macro declares the targets to write and
-test `tools/bazel`.
+test `tools/bazel`. [`example/bazel_wrapper`] has modules that use the
+extension.
 
 - `bin/` of `package` must include every tool used by Bazel, its actions, and
   its repository rules, e.g. `nix` for the `nix_packages` extension, `sed`,
@@ -130,6 +131,7 @@ bazel_wrapper.flake(
 - Remote execution requires the store paths of the packages on the executors.
 
 [bazel_wrapper]: ../bazel_wrapper.md
+[`example/bazel_wrapper`]: ../../example/bazel_wrapper
 [`tools/bazel`]: https://github.com/bazelbuild/bazelisk#ensuring-that-your-developers-use-bazelisk-rather-than-bazel-directly
 [`buildEnv`]: https://nixos.org/manual/nixpkgs/stable/#sec-building-environment
 """

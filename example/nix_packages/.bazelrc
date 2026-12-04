@@ -5,13 +5,14 @@ common --experimental_convenience_symlinks=ignore
 
 import %workspace%/tools/local_config/local_config.bazelrc
 
-import %workspace%/.skyflake/bazelrc
-
-# Bazel 7 configures the autodetected C++ toolchain for `sh_binary`, e.g.
-# `//tools:bazel_wrapper.update`. The autodetected toolchain uses the system
-# compiler, but that's excluded by the PATH set by `tools/bazel`.
+# The autodetected C++ toolchain of `multiple_outputs/` uses the system
+# compiler, but that's excluded by the PATH set by `tools/bazel` of
+# `skyflake`. The integration tests inherit that PATH. `-B` tells `gcc` where
+# to find `as` and `ld`.
 common:local_toolchain_linux --repo_env=AR=/usr/bin/ar
 common:local_toolchain_linux --repo_env=CC=/usr/bin/cc
+common:local_toolchain_linux --copt=-B/usr/bin/
+common:local_toolchain_linux --linkopt=-B/usr/bin/
 
 common:local_toolchain_macos --repo_env=CC=/usr/bin/cc
 common:local_toolchain_macos --repo_env=LIBTOOL=/usr/bin/libtool

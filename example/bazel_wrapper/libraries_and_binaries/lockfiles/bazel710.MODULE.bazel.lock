@@ -1,6 +1,6 @@
 {
   "lockFileVersion": 6,
-  "moduleFileHash": "fda51bb1921cf1b113e89bae0bd6b3860de71cc4aea0948da8b14e98fcc6e0f0",
+  "moduleFileHash": "2343f683430c63a736a22509479b4b455bd3fb1e3ef5a5e760f90dcf44809775",
   "flags": {
     "cmdRegistries": [
       "https://bcr.bazel.build/"
@@ -3374,7 +3374,7 @@
     },
     "@@skyflake~//extensions:bazel_wrapper.bzl%bazel_wrapper": {
       "general": {
-        "bzlTransitiveDigest": "Gd3rYRTcpgfWy4a77NGgtYnnjBGA/nEF2t0Ws66+k+0=",
+        "bzlTransitiveDigest": "Ex32Wbgzw1AKKF+bKdEmP3b7ZZz6ZCHZn1bBHpAWUQw=",
         "recordedFileInputs": {
           "@@//tools/bazel_wrapper/flake.lock": "9f1e6b57b5d023c108c9ffca8befcb3c7397f170e3830c188ff6a0666cef1e40",
           "@@skyflake~//private/fetch_paths.nix": "1a7d772fb4f763648faa49c96ac2565db658ec9c770a3fcc0debde970a36edf6",

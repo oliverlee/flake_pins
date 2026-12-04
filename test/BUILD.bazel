@@ -35,7 +35,7 @@ load(":bazel_versions.bzl", "BAZEL_VERSIONS", "EXAMPLES")
             env = {
                 "BAZEL_OPTS": " ".join(bazel["flags"]),
                 "BAZEL_STARTUP_OPTS": " ".join(bazel["startup_flags"]),
-                "EXAMPLE_DIR": "nix_packages_example",
+                "EXAMPLE_DIR": "example/nix_packages",
                 "LOCKFILE": bazel["lockfile"],
                 "REMOVE_INJECT_REPO": "" if bazel["inject_repo"] else "1",
             },
