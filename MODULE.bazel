@@ -73,16 +73,16 @@ single_version_override(
 bazel_wrapper = use_extension("//extensions:bazel_wrapper.bzl", "bazel_wrapper")
 use_repo(bazel_wrapper, "flake_pins_bazel_wrapper")
 
-flake_pins = use_extension(
-    "//extensions:flake_pins.bzl",
-    "flake_pins",
+nix_packages = use_extension(
+    "//extensions:nix_packages.bzl",
+    "nix_packages",
     dev_dependency = True,
 )
-flake_pins.flake(
+nix_packages.flake(
     name = "nixpkgs",
     flake_file = "//tools:nix/flake.nix",
 )
-flake_pins.package(
+nix_packages.package(
     name = "cachix",
     build_file_content = """\
 load("@bazel_skylib//rules:native_binary.bzl", "native_binary")
@@ -98,12 +98,12 @@ native_binary(
     outputs = ["bin"],
     repo_name = "cachix",
 )
-flake_pins.package(
+nix_packages.package(
     name = "nixfmt-tree",
     binaries = ["treefmt"],
     flake = "nixpkgs",
 )
-use_repo(flake_pins, "cachix", "nixpkgs")
+use_repo(nix_packages, "cachix", "nixpkgs")
 
 bazel_wrapper_dev = use_extension(
     "//extensions:bazel_wrapper.bzl",

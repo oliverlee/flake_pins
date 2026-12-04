@@ -35,19 +35,19 @@ load(":bazel_versions.bzl", "BAZEL_VERSIONS", "EXAMPLES")
             env = {
                 "BAZEL_OPTS": " ".join(bazel["flags"]),
                 "BAZEL_STARTUP_OPTS": " ".join(bazel["startup_flags"]),
-                "EXAMPLE_DIR": "flake_pins_example",
+                "EXAMPLE_DIR": "nix_packages_example",
                 "LOCKFILE": bazel["lockfile"],
                 "REMOVE_INJECT_REPO": "" if bazel["inject_repo"] else "1",
             },
-            runner = "stale_pins.bash",
+            runner = "stale_store_paths.bash",
             tags = ["manual"],
         ),
         assert_contains(
             name = test_name,
             actual = test_name + "_log",
-            expected = bazel["stale_pins_error"],
+            expected = bazel["stale_store_paths_error"],
         ),
     )
     for bazel in BAZEL_VERSIONS
-    for test_name in ["stale_pins_" + bazel["version"]]
+    for test_name in ["stale_store_paths_" + bazel["version"]]
 ]

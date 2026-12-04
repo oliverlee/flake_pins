@@ -4,8 +4,8 @@ local_path_override(
     path = "..",
 )
 
-flake_pins = use_extension("@flake_pins//extensions:flake_pins.bzl", "flake_pins")
-flake_pins.flake(
+nix_packages = use_extension("@flake_pins//extensions:nix_packages.bzl", "nix_packages")
+nix_packages.flake(
     name = "test",
     flake_file = "//:flake/flake.nix",
     nix_config = {
@@ -13,7 +13,7 @@ flake_pins.flake(
         "extra-trusted-public-keys": "oliverlee.cachix.org-1:58fy+wCReIwjmQiTslvrmWkNrQwbhpuoqqelrwGyzf8=",
     },
 )
-flake_pins.package(
+nix_packages.package(
     name = "package",
     build_file_content = 'exports_files(["{FILE}"])',
     flake = "test",
@@ -21,4 +21,4 @@ flake_pins.package(
     package = "{PACKAGE}",
     targets = ["{FILE}"],
 )
-use_repo(flake_pins, "test")
+use_repo(nix_packages, "test")

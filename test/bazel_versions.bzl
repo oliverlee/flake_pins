@@ -11,8 +11,8 @@ visibility([
 #
 # `inject_repo` needs Bazel 7.4.0.
 #
-# `stale_pins_error` is the error of `--lockfile_mode=error` after the flake of
-# the flake_pins example changes. Bazel 7 records the files of the extension
+# `stale_store_paths_error` is the error of `--lockfile_mode=error` after the
+# flake of the flake_pins example changes. Bazel 7 records the files of the extension
 # instead of facts.
 #
 # `--experimental_remote_repo_contents_cache` keeps reproducible repos, e.g.
@@ -27,7 +27,7 @@ BAZEL_VERSIONS = [
         ],
         "inject_repo": False,
         "lockfile": "lockfiles/bazel710.MODULE.bazel.lock",
-        "stale_pins_error": "MODULE.bazel.lock is no longer up-to-date because: One or more files the extension",
+        "stale_store_paths_error": "MODULE.bazel.lock is no longer up-to-date because: One or more files the extension",
         "startup_flags": [],
         "version": "7.1.0",
     },
@@ -38,7 +38,7 @@ BAZEL_VERSIONS = [
         ],
         "inject_repo": True,
         "lockfile": "lockfiles/bazel740.MODULE.bazel.lock",
-        "stale_pins_error": "MODULE.bazel.lock is no longer up-to-date because: One or more files the extension",
+        "stale_store_paths_error": "MODULE.bazel.lock is no longer up-to-date because: One or more files the extension",
         "startup_flags": [],
         "version": "7.4.0",
     },
@@ -49,7 +49,7 @@ BAZEL_VERSIONS = [
         ],
         "inject_repo": True,
         "lockfile": "MODULE.bazel.lock",
-        "stale_pins_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@flake_pins+//extensions:flake_pins.bzl%flake_pins' has changed its facts",
+        "stale_store_paths_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@flake_pins+//extensions:nix_packages.bzl%nix_packages' has changed its facts",
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "pinned",
     },
@@ -60,7 +60,7 @@ BAZEL_VERSIONS = [
         ],
         "inject_repo": True,
         "lockfile": "lockfiles/bazel8x.MODULE.bazel.lock",
-        "stale_pins_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@flake_pins+//extensions:flake_pins.bzl%flake_pins' has changed its facts",
+        "stale_store_paths_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@flake_pins+//extensions:nix_packages.bzl%nix_packages' has changed its facts",
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "8.x",
     },
@@ -71,7 +71,7 @@ BAZEL_VERSIONS = [
         ],
         "inject_repo": True,
         "lockfile": "lockfiles/bazel9x.MODULE.bazel.lock",
-        "stale_pins_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@flake_pins+//extensions:flake_pins.bzl%flake_pins' has changed its facts",
+        "stale_store_paths_error": "MODULE.bazel.lock is no longer up-to-date because the extension '@@flake_pins+//extensions:nix_packages.bzl%nix_packages' has changed its facts",
         "startup_flags": ["--experimental_remote_repo_contents_cache"],
         "version": "9.x",
     },
@@ -81,8 +81,8 @@ BAZEL_VERSIONS = [
 # each one
 EXAMPLES = [
     {
-        "dir": "flake_pins_example",
-        "name": "flake_pins_example",
+        "dir": "nix_packages_example",
+        "name": "nix_packages_example",
         "versions": [bazel["version"] for bazel in BAZEL_VERSIONS],
     },
     {

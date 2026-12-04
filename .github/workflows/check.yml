@@ -22,7 +22,7 @@ jobs:
       with:
         buildbuddy-api-key: ${{ secrets.BUILDBUDDY_API_KEY }}
     # groups the tests by the Bazel version at the end of their name, e.g.
-    # `//test:flake_pins_example_bazel_7.1.0`
+    # `//test:nix_packages_example_bazel_7.1.0`
     - id: query
       run: |
         groups="$(bazelisk query 'tests(//test/...)' | jq -R -s -c '

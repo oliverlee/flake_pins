@@ -634,7 +634,7 @@
     "//extensions:bazel_wrapper.bzl%bazel_wrapper": {
       "sha256-VvkfeTwNH2zvpjYLLNAGzuUIKqPvcc60D980yFWHqU8=": {
         "hash": "sha256-VvkfeTwNH2zvpjYLLNAGzuUIKqPvcc60D980yFWHqU8=",
-        "paths": {
+        "store_paths": {
           "aarch64-darwin": {
             "bash": {
               "dev": "/nix/store/90h1vvbvnixj07vwg789gpmr5l5pg47k-bash-interactive-5.3p9-dev",
@@ -676,10 +676,10 @@
         }
       }
     },
-    "//extensions:flake_pins.bzl%flake_pins": {
+    "//extensions:nix_packages.bzl%nix_packages": {
       "sha256-qTYw2RvlD+rcDQhqbk/b4bgNDPtXSPgB3p5b97CqH6E=": {
         "hash": "sha256-qTYw2RvlD+rcDQhqbk/b4bgNDPtXSPgB3p5b97CqH6E=",
-        "paths": {
+        "store_paths": {
           "aarch64-darwin": {
             "cachix": {
               "bin": "/nix/store/781c78d7d9izirpy1hmvdji244dpkjy2-cachix-1.11.1-bin",

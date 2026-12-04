@@ -1,9 +1,9 @@
-"""Module extension that fetches Nix flake packages from pinned store paths."""
+"""Module extension that fetches Nix flake packages from their store paths."""
 
+load("//private:fetch_paths.bzl", "extension_metadata", "fetch_paths_of")
 load("//private:flake_dir.bzl", "flake_dir")
 load("//private:flake_package.bzl", "flake_package")
 load("//private:hub.bzl", "hub")
-load("//private:pins.bzl", "extension_metadata", "flake_pins_of")
 
 _flake = tag_class(
     attrs = {
@@ -74,21 +74,21 @@ _package = tag_class(
     ),
 )
 
-def _package_pins(pins, package):
-    """Returns the pins of a flake, with only the store paths of one package.
+def _package_fetch_paths(fetch_paths, package):
+    """Returns the fetch paths of a flake, reduced to one package.
 
     Args:
-      pins: The pins of the flake.
+      fetch_paths: The fetch paths of the flake.
       package: Name of the package in the `packages` output of the flake.
 
     Returns:
-      The pins, in the same structure.
+      The fetch paths, in the same structure.
     """
     return {
-        "hash": pins["hash"],
-        "paths": {
+        "hash": fetch_paths["hash"],
+        "store_paths": {
             system: {package: packages[package]}
-            for system, packages in pins["paths"].items()
+            for system, packages in fetch_paths["store_paths"].items()
             if package in packages
         },
     }
@@ -171,7 +171,7 @@ def _claim(repos, *, module, name):
         ))
     repos[name] = module.name
 
-def _flake_pins_impl(mctx):
+def _nix_packages_impl(mctx):
     facts = getattr(mctx, "facts", None)
     recorded = {}
 
@@ -187,14 +187,14 @@ def _flake_pins_impl(mctx):
             _claim(repos, module = module, name = flake.name)
             flake_dir(flake_file = flake.flake_file)
 
-            hash, flake_pins = flake_pins_of(
+            hash, fetch_paths = fetch_paths_of(
                 mctx,
                 flake_file = flake.flake_file,
                 facts = facts or {},
             )
-            recorded[hash] = flake_pins
+            recorded[hash] = fetch_paths
             flakes[flake.name] = struct(
-                pins = flake_pins,
+                fetch_paths = fetch_paths,
                 repos = {},
                 tag = flake,
                 targets = {},
@@ -224,11 +224,11 @@ def _flake_pins_impl(mctx):
             flake_package(
                 name = repo,
                 build_file_content = _build_file_content(package),
+                fetch_paths = json.encode(_package_fetch_paths(flake.fetch_paths, flake_package_name)),
                 flake_file = flake.tag.flake_file,
                 nix_config = flake.tag.nix_config,
                 outputs = package.outputs,
                 package = flake_package_name,
-                pins = json.encode(_package_pins(flake.pins, flake_package_name)),
             )
 
         for name, flake in flakes.items():
@@ -240,15 +240,15 @@ def _flake_pins_impl(mctx):
 
     return extension_metadata(mctx, facts = facts, recorded = recorded)
 
-flake_pins = module_extension(
-    implementation = _flake_pins_impl,
+nix_packages = module_extension(
+    implementation = _nix_packages_impl,
     tag_classes = {
         "flake": _flake,
         "package": _package,
     },
     doc = (
-        "Fetches the packages of Nix flakes from their pinned store paths, " +
-        "and builds a package from its flake if its pin is stale or can't " +
+        "Fetches the packages of Nix flakes from their store paths, and " +
+        "builds a package from its flake if its store path is stale or can't " +
         "be fetched"
     ),
 )

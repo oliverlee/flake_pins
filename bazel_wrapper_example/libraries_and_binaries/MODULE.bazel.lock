@@ -2683,9 +2683,9 @@
   },
   "facts": {
     "@@flake_pins+//extensions:bazel_wrapper.bzl%bazel_wrapper": {
-      "sha256-pXkxyNOeKXkHSAHsU82cKRlB3P9lsQIGYIgfveL9PQs=": {
-        "hash": "sha256-pXkxyNOeKXkHSAHsU82cKRlB3P9lsQIGYIgfveL9PQs=",
-        "paths": {
+      "sha256-6AUoUsX0QOVvaitAjwY2JcBYeMm+3TjG5Aq8hkB49Ks=": {
+        "hash": "sha256-6AUoUsX0QOVvaitAjwY2JcBYeMm+3TjG5Aq8hkB49Ks=",
+        "store_paths": {
           "aarch64-darwin": {
             "bash": {
               "dev": "/nix/store/90h1vvbvnixj07vwg789gpmr5l5pg47k-bash-interactive-5.3p9-dev",

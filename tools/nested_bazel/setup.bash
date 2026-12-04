@@ -36,7 +36,7 @@ common --curses=no
 common:remote-cache-write --bes_upload_mode=wait_for_upload_complete
 EOF
 
-# the lockfile of this Bazel version, e.g. with the pins of the flakes
+# the lockfile of this Bazel version, e.g. with the store paths of the flakes
 if [[ -n "${LOCKFILE:-}" && "$LOCKFILE" != MODULE.bazel.lock ]]; then
   cp "$LOCKFILE" MODULE.bazel.lock
 fi
